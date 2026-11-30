@@ -2,7 +2,7 @@
 // `마이 플러그인 평가`(G-7)의 비용 없는 부분: 정적 점검, 사례 목록, 예상 비용, 평가 기록.
 // 평가 실행 자체(`claude plugin eval`)는 스킬이 승인을 받은 뒤 한다.
 // 사용: node eval.mjs lint [--root 플러그인]
-//       node eval.mjs cases [--root 플러그인] [--tag T]
+//       node eval.mjs cases --eval-dir <사례 경로> [--tag T]
 //       node eval.mjs cost --cases N --models haiku,sonnet[,opus] [--runs 3] [--arms 2] [--unit opus=0.2]
 //       node eval.mjs history add --model M --score <요약> [--note <메모>]
 //       node eval.mjs history last
@@ -58,8 +58,7 @@ export function lint(root = PLUGIN) {
 }
 
 // 사례: <evals>/**/prompt.md 또는 case.yaml이 있는 폴더(results 제외)
-export function cases(root = PLUGIN, { tag } = {}) {
-  const base = path.join(root, 'evals');
+export function cases(root = PLUGIN, { tag, base = path.join(root, 'evals') } = {}) {
   const out = [];
   const visit = (dir) => {
     if (!fs.existsSync(dir)) return;
@@ -125,7 +124,8 @@ function cli(argv) {
     return console.log(lines.join('\n'));
   }
   if (cmd === 'cases') {
-    const list = cases(root, { tag: opt(rest, '--tag') });
+    const evalDir = opt(rest, '--eval-dir');
+    const list = cases(root, { tag: opt(rest, '--tag'), base: evalDir && path.resolve(evalDir) });
     console.log(`사례 ${list.length}개`);
     for (const c of list) console.log(`- ${c.name}${c.tags.length ? ` [${c.tags.join(', ')}]` : ''}`);
     return;

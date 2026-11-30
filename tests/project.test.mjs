@@ -22,19 +22,26 @@ test('자리표시: 모르는 이름은 오류, title은 남긴다', () => {
   assert.throws(() => render('{{nope}}', {}, 'x'), /모르는 자리표시/);
 });
 
-test('스택 하나: 루트에 두고 dot- 앞머리를 바꾸고 GEMINI.md는 --gemini일 때만', () => {
+test('스택 하나: 공통 Markdown만 추가하고 GEMINI.md는 --gemini일 때만', () => {
   const root = tmp();
   const p = plan(root, ['fastapi'], { name: 'demo', date: DATE });
   const paths = p.files.map((f) => f.path);
-  assert.ok(paths.includes('.gitignore') && paths.includes('docs/handoff/.gitkeep'));
-  assert.ok(paths.includes('app/main.py') && paths.includes('tests/test_contract.py'));
+  assert.ok(paths.includes('docs/requirements.md'));
+  assert.ok(paths.every((file) => file.endsWith('.md')));
+  assert.equal(p.files.find((f) => f.path === 'README.md').content, '# demo\n');
   assert.ok(!paths.includes('GEMINI.md'));
   assert.ok(plan(root, ['fastapi'], { gemini: true }).files.some((f) => f.path === 'GEMINI.md'));
   const stack = p.files.find((f) => f.path === 'docs/stack.md').content;
   assert.match(stack, /updated: 2026-11-19/);
   assert.match(stack, /### FastAPI \(`\.`\)/);
-  assert.match(p.files.find((f) => f.path === 'tests/test_contract.py').content, /"contracts" \/ "openapi.json"/);
   assert.equal(p.files.find((f) => f.path === 'docs/specs/_template.md').content.includes('{{title}}'), true);
+});
+
+test('PWA에는 사용 가이드만 제공한다', () => {
+  const root = tmp();
+  const p = plan(root, ['pwa'], { name: 'demo' });
+  assert.ok(p.files.every((file) => file.path.endsWith('.md')));
+  assert.match(p.files.find((file) => file.path === 'docs/stack.md').content, /pnpm create vite/);
 });
 
 test('스택 여럿: 역할이 필요하고 apps/<역할>/에 두며 계약 경로는 상대 경로', () => {
@@ -45,9 +52,9 @@ test('스택 여럿: 역할이 필요하고 apps/<역할>/에 두며 계약 경�
   assert.throws(() => plan(root, ['spring']), /package/);
   const p = plan(root, ['fastapi:api', 'spring:core'], { vars: { package: 'com.example.demo' } });
   const paths = p.files.map((f) => f.path);
-  assert.ok(paths.includes('apps/api/app/main.py'));
-  assert.ok(paths.includes('apps/core/src/main/java/com/example/demo/HealthController.java'));
-  assert.ok(paths.includes('contracts/README.md'));
+  assert.ok(paths.every((file) => file.endsWith('.md')));
+  assert.deepEqual(p.stacks.map((stack) => stack.root), ['apps/api', 'apps/core']);
+  assert.ok(paths.every((file) => !file.startsWith('contracts/') && !file.startsWith('db/')));
   assert.match(p.files.find((f) => f.path === 'docs/stack.md').content, /\.\.\/\.\.\/contracts\/openapi\.json/);
 });
 
@@ -59,7 +66,9 @@ test('scaffold는 덮어쓰지 않는다: 있으면 아무것도 쓰지 않고, 
   const r = scaffold(root, ['pwa'], { skipExisting: true });
   assert.deepEqual(r.skipped, ['AGENTS.md']);
   assert.equal(read(root, 'AGENTS.md'), 'mine\n');
-  assert.ok(fs.existsSync(path.join(root, '.prettierrc.json')));
+  assert.ok(fs.existsSync(path.join(root, 'docs/stack.md')));
+  assert.ok(!fs.existsSync(path.join(root, 'contracts')));
+  assert.ok(!fs.existsSync(path.join(root, 'db')));
   const planned = scaffold(tmp(), ['pwa'], { planOnly: true });
   assert.equal(planned.written.length, 0);
 });

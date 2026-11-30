@@ -2,18 +2,20 @@
 // 지시문 하나의 효과를 보려고, 그 지시를 뺀 플러그인 복사본을 데이터 폴더 아래에 만든다. 원본은 건드리지 않는다.
 // 사용: node eval-ablate.mjs --line "<지시 문장 일부>" [--in skills|stance|all]   → 그 문장이 든 줄을 뺀 복사본
 //       node eval-ablate.mjs --no-stance                                         → 세션 시작 태도 훅을 뺀 복사본
-//       [--root 플러그인] [--out 폴더]
+//       node eval-ablate.mjs --baseline                                          → 지시를 유지한 평가용 복사본
+//       [--root 플러그인] [--eval-dir 사례 폴더] [--out 폴더]
 // 태도 규칙 네 조합: 원본(둘 다), --in skills(훅만 남김), --in stance(스킬만 남김), --in all(둘 다 없음).
 // 출력: 복사본 경로, 뺀 줄(파일:줄), 같은 사례로 원본·복사본을 돌리는 평가 명령. 평가는 실행하지 않는다.
 // 종료 코드: 0 완료, 2 오류(맞는 줄 없음 포함)
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { dataDir } from './issue.mjs';
-import { stamp } from './work.mjs';
+import { dataDir } from '../plugins/my/scripts/issue.mjs';
+import { stamp } from '../plugins/my/scripts/work.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const PLUGIN = path.resolve(HERE, '..');
+const PLUGIN = path.resolve(HERE, '..', 'plugins', 'my');
+const EVALS = path.resolve(HERE, '..', 'evals');
 const slash = (p) => p.replace(/\\/g, '/');
 const STANCE = 'hooks/critical-stance.md';
 const SKIP = new Set(['.git', 'node_modules']);
@@ -75,16 +77,33 @@ export function dropStance(root) {
   return [{ at: 'hooks/hooks.json:SessionStart', text: 'keyword.mjs stance' }];
 }
 
-export function ablate({ root = PLUGIN, line, where = 'all', noStance = false, out, now = new Date(), env = process.env } = {}) {
-  if (!line && !noStance) throw new Error('--line 또는 --no-stance가 필요하다');
-  const base = out ?? path.join(dataDir(env).dir, 'eval-ablate', stamp(now));
-  const dest = path.join(base, path.basename(path.resolve(root)));
-  copyPlugin(path.resolve(root), dest);
+export function ablate({ root = PLUGIN, evalDir, line, where = 'all', noStance = false, baseline = false, out, now = new Date(), env = process.env } = {}) {
+  if (!line && !noStance && !baseline) throw new Error('--line, --no-stance 또는 --baseline이 필요하다');
+  if (baseline && (line || noStance)) throw new Error('--baseline은 단독으로 쓴다');
+  const rootName = path.basename(path.resolve(root));
+  if (!rootName) throw new Error('플러그인 원본 폴더를 지정한다');
+  const parent = path.join(dataDir(env).dir, 'eval-ablate');
+  if (!out) fs.mkdirSync(parent, { recursive: true });
+  const base = out ?? fs.mkdtempSync(path.join(parent, `${stamp(now)}-`));
+  const dest = path.join(base, rootName);
+  if (fs.existsSync(dest)) throw new Error(`복사본 폴더가 이미 있다: ${slash(dest)}`);
+  const baseExisted = fs.existsSync(base);
   try {
+    copyPlugin(path.resolve(root), dest);
+    if (evalDir) {
+      const source = path.resolve(evalDir);
+      const stagedEvals = path.join(dest, 'evals');
+      if (fs.existsSync(stagedEvals)) throw new Error('복사본에 평가 폴더가 이미 있다');
+      fs.cpSync(source, stagedEvals, {
+        recursive: true,
+        filter: (entry) => path.resolve(entry) !== path.join(source, 'results'),
+      });
+    }
     const removed = [...(line ? dropLine(dest, line, where) : []), ...(noStance ? dropStance(dest) : [])];
     return { copy: slash(dest), removed };
   } catch (e) {
-    fs.rmSync(base, { recursive: true, force: true });
+    fs.rmSync(dest, { recursive: true, force: true });
+    if ((!out || !baseExisted) && fs.existsSync(base) && fs.readdirSync(base).length === 0) fs.rmdirSync(base);
     throw e;
   }
 }
@@ -97,19 +116,14 @@ function opt(rest, name, def) {
 function cli(argv) {
   const rest = [...argv];
   const noStance = rest.includes('--no-stance');
+  const baseline = rest.includes('--baseline');
   const root = path.resolve(opt(rest, '--root', PLUGIN));
-  const r = ablate({ root, line: opt(rest, '--line'), where: opt(rest, '--in', 'all'), noStance, out: opt(rest, '--out') });
-  const run = (p) => `claude plugin eval "${p}" --ablation none --no-publish --threshold 0 --runs 3 --model <모델> --max-cost-usd <예상 비용>`;
+  const evalDir = opt(rest, '--eval-dir', EVALS);
+  const r = ablate({ root, evalDir, line: opt(rest, '--line'), where: opt(rest, '--in', 'all'), noStance, baseline, out: opt(rest, '--out') });
   console.log(
     [
       `복사본: ${r.copy}`,
-      '',
-      '뺀 줄:',
-      ...r.removed.map((x) => `- ${x.at}: ${x.text}`),
-      '',
-      '같은 사례·모델·횟수로 두 번 돌려 비교한다:',
-      `- 원본: ${run(slash(root))}`,
-      `- 복사본: ${run(r.copy)}`,
+      ...(r.removed.length ? ['', '뺀 줄:', ...r.removed.map((x) => `- ${x.at}: ${x.text}`)] : []),
     ].join('\n'),
   );
 }

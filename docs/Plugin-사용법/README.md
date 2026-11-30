@@ -16,7 +16,7 @@ Set-Location my
 저장소 루트에서 패키지를 만든다.
 
 ```powershell
-node plugins/my/scripts/pack-web.mjs
+node tools/pack-web.mjs
 ```
 
 | `dist/web/`의 파일 또는 폴더 | 사용할 화면 |
@@ -29,7 +29,7 @@ node plugins/my/scripts/pack-web.mjs
 
 ## 웹 패키지 업데이트
 
-저장소 루트에서 `git pull --ff-only`로 체크아웃을 갱신한다. 성공하면 `node plugins/my/scripts/pack-web.mjs`를 다시 실행하고, 사용 중인 웹 서비스에서 `dist/web/`의 새 결과물로 교체한다. [ChatGPT 업데이트](web-chatgpt.md#업데이트) · [Claude 업데이트](web-claude.md#업데이트) · [Gemini 업데이트](web-gemini.md#업데이트)
+저장소 루트에서 `git pull --ff-only`로 체크아웃을 갱신한다. 성공하면 `node tools/pack-web.mjs`를 다시 실행하고, 사용 중인 웹 서비스에서 `dist/web/`의 새 결과물로 교체한다. [ChatGPT 업데이트](web-chatgpt.md#업데이트) · [Claude 업데이트](web-claude.md#업데이트) · [Gemini 업데이트](web-gemini.md#업데이트)
 
 웹의 현황표와 최근 변경은 올린 패키지에 들어 있다. 교체한 뒤 새 대화에서 `마이 플러그인 현황`을 보내 버전과 최근 변경을 확인한다. 같은 버전으로 패키지를 다시 만들었을 때는 최근 변경 내용을 비교해 교체 여부를 확인한다. 대화 첨부로 쓰는 경우 새 대화에 최신 `my-onefile.md`를 첨부한다.
 
@@ -73,14 +73,13 @@ GitHub 계정, Git, Node.js가 필요하다. `YOUR_GITHUB_ID`는 내 GitHub 계�
 node --test "tests/*.test.mjs"
 ```
 
-저장소 루트에서 `node --test`를 범위 없이 실행하면 PWA 템플릿의 예제 테스트도 수집된다.
-
 `my`로 생성한 프로젝트를 검증하려면 생성된 프로젝트 루트에서 해당 프로젝트의 `docs/stack.md`에 안내된 검증 명령을 실행한다.
 
-## 설치본에 포함되는 개발 파일
+## 원본 저장소와 설치본의 파일
 
 - `tests/`는 원본 저장소의 루트에 있다. `마이 플러그인 개선`은 원본에서 테스트를 실행하며, 마켓플레이스는 `plugins/my/`를 설치한다. [검증 이력](../test-history.md)
-- `evals/`는 현재 `마이 플러그인 평가`가 설치본에서 읽는 평가 입력과 채점 기준이다. 설치본에서 제외하려면 평가가 원본의 사례를 찾도록 먼저 바꾼다.
+- 저장소 루트의 `evals/`는 평가 입력과 채점 기준이다. `마이 플러그인 평가`는 `plugin_src`로 지정한 체크아웃에서 이 자료를 읽고 `tools/eval-ablate.mjs`로 평가용 복사본을 만든다.
+- 웹 업로드 파일은 원본 저장소에서 `node tools/pack-web.mjs`로 만든다.
 - `templates/`에는 `마이 작업 종료`, 학습 노트 작성, 프로젝트 생성에 쓰는 양식이 들어 있다. 이 양식은 해당 기능을 제공하는 설치본에 포함한다.
 
 `plugin-apply`와 `plugin-eval`은 웹 채팅에서 하지 않는다.

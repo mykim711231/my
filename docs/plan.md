@@ -29,8 +29,8 @@
 | 학습 (B, F-3) | `learn-class`, `learn-paper`, `learn-source`, `learn-github`, `learn-manage` | `learn.mjs`, `change-apply.mjs`, `md.mjs` | 0.7.0 |
 | 프로젝트 (C, C-2) | `project-create`, `project-define`, `project-build`, `project-verify`, `project-deploy` | `project.mjs`, `templates/project/` | 0.8.0 |
 | 설정 동기화 (E) | `sync` | `sync.mjs`, `change-apply.mjs` | 0.9.0 |
-| 평가 (G-7) | `plugin-eval` | `eval.mjs`, `eval-ablate.mjs`, `evals/` | 0.10.0 |
-| 채팅 모드 (2-1) | 모든 스킬의 `chat.md` | `pack-web.mjs`, `learn.mjs import`, `templates/web/common.md` | 0.11.0 |
+| 평가 (G-7) | `plugin-eval` | `eval.mjs`, `tools/eval-ablate.mjs`, `evals/` | 0.10.0 |
+| 채팅 모드 (2-1) | 모든 스킬의 `chat.md` | `tools/pack-web.mjs`, `learn.mjs import`, `tools/web/common.md` | 0.11.0 |
 
 아직 없는 것 (설계만 있음):
 
@@ -358,7 +358,7 @@ ChatGPT·Claude·Gemini 웹 채팅창에서도 같은 키워드를 쓴다. 파�
 ### 2-1-6. 웹 패키지
 
 - 스킬 21개를 서비스 3곳에 따로 올리면 63번 올려야 한다. 그래서 웹에는 **라우터 스킬 `my` 하나**만 올린다: SKILL.md가 키워드(`keywords.json`과 같은 표)를 보고 `work.md`, `learn.md`, `project.md`, `sync.md`, `plugin.md` 중 하나를 읽게 한다. 각 파일은 해당 스킬들의 `chat.md`를 모은 것이다.
-- `scripts/pack-web.mjs`는 `dist/web/`에 스킬 폴더 `my/`, 스킬 ZIP `my-skill.zip`, ChatGPT용 `my-chatgpt-plugin.zip`, Claude용 `my-claude-plugin.zip`, 한 파일 판 `my-onefile.md`를 만든다. 각 스킬의 `chat.md`와 `keywords.json`으로 채팅 지침과 현황표를 만든다.
+- `tools/pack-web.mjs`는 `dist/web/`에 스킬 폴더 `my/`, 스킬 ZIP `my-skill.zip`, ChatGPT용 `my-chatgpt-plugin.zip`, Claude용 `my-claude-plugin.zip`, 한 파일 판 `my-onefile.md`를 만든다. 각 스킬의 `chat.md`와 `keywords.json`으로 채팅 지침과 현황표를 만든다.
 - 두 플러그인 ZIP은 `skills/my/`에 같은 스킬을 담고 각각 루트에 `.codex-plugin/plugin.json`과 `.claude-plugin/plugin.json`을 둔다. 버전과 작성자는 원본 `.claude-plugin/plugin.json`에서 읽는다. ChatGPT용 ZIP에는 업로드에 필요한 `interface`와 아이콘도 들어간다.
 - 키워드 23개 중 21개에 채팅 지침이 있다. `plugin-apply`와 `plugin-eval`은 로컬 도구로 안내한다.
 
@@ -508,15 +508,15 @@ API 스키마(OpenAPI)
 
 - 생성물 불일치 검사: 다시 생성했을 때 차이가 생기면 실패로 처리한다.
 - 타입 검사, 계약 테스트(API가 스키마대로 응답하는지)를 실행한다.
-- 수용 기준마다 E2E 테스트를 둔다. 화면에서 실제 데이터가 기대대로 표시되는지 확인한다.
+- 수용 기준에 맞는 테스트를 둔다. 화면에서 실제 데이터가 기대대로 표시되는지처럼 전체 사용자 흐름을 확인할 때 E2E를 쓴다.
 
 **원칙 5 — 인터페이스를 먼저 정하고, 양쪽은 그 뒤에 만든다 (계약 우선)**
 
-- 두 쪽을 동시에 만들 때는 **중간 계약을 먼저 확정**한다. 예: DB와 화면을 함께 진행하려면 API 스키마와 공용 타입을 먼저 정하고, 양쪽은 그것만 보고 구현한다.
+- 두 쪽을 동시에 만들 때는 인터페이스를 먼저 합의하고 `docs/stack.md`에 지정된 원본에 반영한다. 코드 우선이면 원본 코드에서 스키마를 생성하고, 스키마 우선이면 스키마를 먼저 작성한다.
 - 소스 간 인터페이스도 같다. 모듈 경계의 함수 시그니처, 요청·응답 형식, 이벤트 구조는 **공용 타입(또는 스키마) 파일 한 곳**에 두고 양쪽이 가져다 쓴다. 각 모듈이 같은 구조를 따로 정의하지 않는다.
 - 언어가 다르면(예: Python 서버 ↔ TypeScript 화면, Java ↔ Go) 공용 타입을 OpenAPI·JSON Schema·Protobuf 같은 언어 중립 스키마로 두고 각 언어 코드를 생성한다. 어떤 형식을 쓸지는 스택 확정 단계에서 정한다.
 - 인터페이스를 바꿀 때는 계약 파일부터 고치고, 타입 검사가 실패한 곳을 모두 고친다. 계약을 우회해 한쪽만 고치지 않는다.
-- 모듈 경계마다 계약 테스트를 하나 이상 둔다.
+- 모듈 사이 인터페이스의 호환성을 확인해야 할 때 계약 테스트를 둔다.
 
 **5단계 수정안**
 
@@ -539,18 +539,14 @@ templates/project/
 ├─ common/                 모든 프로젝트 공통
 │  ├─ AGENTS.md, CLAUDE.md, GEMINI.md (GEMINI.md는 Gemini CLI·Antigravity CLI를 쓸 때만 만든다, F-2)
 │  ├─ docs/stack.md        빈칸 양식 (버전, 명령어, 생성 도구, 경계별 원본)
-│  ├─ docs/requirements.md, docs/specs/_template.md, docs/handoff/
-│  ├─ contracts/, db/migrations/   (README만)
-│  └─ .gitignore, .editorconfig
+│  └─ docs/requirements.md, docs/specs/_template.md
 └─ stacks/
-   ├─ <스택>/
-   │  ├─ stack.part.md     stack.md에 넣을 명령어 표 (설치, 실행, lint, format, 타입 검사, 테스트, 생성)
-   │  ├─ files/            공식 생성기가 만들지 않는 설정 (lint·format·타입 검사·테스트 설정, 생성 스크립트)
-   │  └─ sample/           기준 구현 자리 (계약 테스트 1개, "생성됨 — 직접 수정 금지" 표시 예)
-   └─ addons/<이름>/       스택 위에 얹는 추가 층 (LangChain, LangGraph, MCP, DB별 연결·컨테이너 설정)
+   ├─ FastAPI.md         공식 생성 방법, 기본 검증 명령과 추가 설정 가이드
+   ├─ PWA.md
+   └─ SpringBoot.md
 ```
 
-- **뼈대는 공식 생성기로 만들고 그 위에 내 설정을 덮어쓴다.** 공식 생성기의 예는 `uv init`, `pnpm create vite`, Spring Initializr, `cargo new`, `go mod init`, `dotnet new`다. 뼈대를 템플릿으로 들고 있으면 금방 낡는다.
+- **뼈대와 설정의 기본값은 공식 생성기로 만든다.** `project.mjs scaffold`는 공통 Markdown 문서와 스택 가이드를 추가한다. 프로젝트별 설정은 필요할 때 스택 가이드를 참고해 선택한다.
   - 생성기는 패키지를 내려받으므로 자동으로 실행하지 않는다. 실행할 명령, 만들 폴더, 확인한 버전을 보여 주고 **승인 후** 실행한다. 의존성 설치 명령도 같다.
 - **템플릿에는 버전 번호를 적지 않는다.** 생성할 때 context7이나 공식 레지스트리(`npm view`, PyPI 등)에서 버전을 확인한다. 확인한 버전은 `stack.md`에 고정하고 lock 파일로 묶는다(D "규칙과 사실을 나눈다").
 - **스택이 여러 개면** 스택마다 `apps/<역할>/`에 둔다(예: `apps/server/`, `apps/web/`). `contracts/`와 `db/migrations/`는 루트에 하나만 둔다. 스택이 하나면 루트에 바로 둔다.
@@ -558,8 +554,8 @@ templates/project/
 
   | 무엇 | 원본 |
   |---|---|
-  | 도구 선택, 설정값 (lint 규칙, strict 옵션 등) | `templates/project/stacks/<스택>/files/` (H "표준의 원본은 양식 파일") |
-  | 고른 이유, 금지 패턴, 폴더 규칙 | `stack-rules/references/<기술>.md`. 설정값은 다시 적지 않고 템플릿을 가리킨다 |
+  | 실행·검증 명령, 추가 설정 선택지 | `templates/project/stacks/`의 스택별 Markdown 가이드와 프로젝트의 `docs/stack.md` |
+  | 고른 이유, 금지 패턴, 폴더 규칙 | `stack-rules/references/<기술>.md` |
   | API·문법·버전 | context7 → 공식 문서 |
 
 **스택별 도구** (도구 이름과 사용법은 구현할 때 공식 문서로 다시 확인한다)
@@ -635,6 +631,9 @@ templates/project/
 my/                                  ← my 마켓플레이스 (git 저장소)
 ├─ .claude-plugin/marketplace.json   마켓플레이스 정의 (플러그인 목록)
 ├─ docs/                             기획 문서(이 파일), 사용 안내(Plugin-사용법/)
+├─ tools/                            웹 패키지, 웹 공통 자료, 평가 복사본 생성
+├─ evals/                            원본 저장소의 평가 사례와 채점 기준
+├─ tests/                            원본 저장소의 회귀 테스트
 ├─ dist/web/                         웹 패키지 출력 (pack-web.mjs가 만든다, 커밋 제외)
 └─ plugins/
    └─ my/                            ← my 플러그인 원본
@@ -669,12 +668,9 @@ my/                                  ← my 마켓플레이스 (git 저장소)
       │  ├─ project.mjs           템플릿 뼈대, 명세, 추적표, 문서 점검 (C)
       │  ├─ sync.mjs              규칙 파일 참조·스킬 동기화 (E)
       │  ├─ change-apply.mjs      여러 파일 변경의 승인 대조·잠금·백업·재개·복구 (F-3, E)
-      │  ├─ eval.mjs, eval-ablate.mjs   정적 점검·사례·비용·기록, 지시 뺀 복사본 (G-7)
-      │  ├─ pack-web.mjs          웹 패키지 (2-1-6)
-      │  ├─ mermaid-check.mjs, eval-other.mjs, support-status.mjs   (H-8, G-7, G-2, 예정)
-      │  └─ test/                 node --test 시험
-      ├─ evals/         평가 사례 (G-7, 적대적 학습 사례 포함)
-      └─ templates/     인계 문서, 학습 노트·주제 양식, 프로젝트 뼈대(project/common, project/stacks, C-2), 웹 공통 규칙(web/common.md)
+      │  ├─ eval.mjs              정적 점검·사례·비용·기록 (G-7)
+      │  └─ mermaid-check.mjs, eval-other.mjs, support-status.mjs   (H-8, G-7, G-2, 예정)
+      └─ templates/     인계 문서, 학습 노트·주제 양식, 공통 프로젝트 문서와 스택 가이드
 ```
 
 - **데이터 폴더** (플러그인 업데이트로 지워지지 않는 곳. Claude Code `${CLAUDE_PLUGIN_DATA}`, Codex·Antigravity `PLUGIN_DATA`. Gemini CLI는 데이터 폴더 변수가 [**미확인**]이라 확인 전에는 `~/.my/data/`를 쓴다): `improvements/IMP-<UUID>.md`(항목별 파일, G-3), `eval-history.md`(G-7), 평가용 복사본(G-7). 예정: `usage.json`(G-5), `support.json`(G-2), Mermaid 설치 확인 상태(H-8).
@@ -1038,7 +1034,7 @@ my/                                  ← my 마켓플레이스 (git 저장소)
     - `--model`: 특정 모델로 실행한다. 새 모델이 나오면 이 값만 바꿔 다시 돌린다. **쓰는 모델마다 따로 돌린다.** 같은 지시가 작은 모델에는 필요하고 큰 모델에는 과할 수 있다. (문서: Anthropic "Test with all models you plan to use" — Haiku는 안내가 충분한지, Opus는 설명이 과하지 않은지)
     - `--runs`: 사례당 실행 횟수(기본 3). 결과가 매번 다를 수 있어 한 번으로 판정하지 않는다.
     - `--max-cost-usd`: 비용 상한. 실행마다 Claude를 통째로 한 번씩 돌리므로 비용이 든다.
-- **지시문 하나씩 비교하는 방법**: `--ablation`은 플러그인 전체를 넣고 빼는 비교다. 지시문 하나의 효과를 보려면 그 지시를 지운 복사본을 만들어 같은 사례로 다시 돌린다. 도구에는 이 기능이 없다(`--ablation`은 `none`과 `with-without`뿐). 복사본 만들기는 `scripts/eval-ablate.mjs`가 한다: 플러그인을 데이터 폴더(F-1) 아래로 복사하고, 지정한 지시 한 줄(또는 태도 훅·스킬 중 한쪽)을 뺀 뒤, 그 경로로 `claude plugin eval`을 돌린다. 원본은 건드리지 않는다.
+- **지시문 하나씩 비교하는 방법**: `tools/eval-ablate.mjs`로 데이터 폴더 아래에 기준 복사본과 지시를 뺀 복사본을 만든다. 두 복사본에 원본 저장소의 `evals/`를 담고 동일한 사례로 `claude plugin eval`을 실행한다.
 - **사례 작성 — 지시문마다 "이 지시가 없으면 틀리는 질문"을 하나 이상 둔다**
 
   | 지시 | 사례(입력) | 채점 기준 |
@@ -1072,7 +1068,7 @@ my/                                  ← my 마켓플레이스 (git 저장소)
   - 비용: haiku 약 $0.02, sonnet 약 $0.19 (비교한 사례 4개 × 2갈래, 판정 비용 포함). 사례 한 갈래당 haiku 약 $0.0025, sonnet 약 $0.024. 실행 시간은 `-j 4`로 20초대.
   - 시험 플러그인과 결과는 지웠다.
 
-- **첫 묶음** (`my` 구현과 함께 `plugins/my/evals/`에 쓴다)
+- **첫 묶음** (저장소 루트 `evals/`에 둔다)
 
   | 묶음 | 사례 | 채점 |
   |---|---|---|

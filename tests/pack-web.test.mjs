@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import zlib from 'node:zlib';
-import { build, section, demote, sources, zip, GROUPS, PLUGIN } from '../plugins/my/scripts/pack-web.mjs';
+import { build, section, demote, sources, zip, GROUPS, PLUGIN } from '../tools/pack-web.mjs';
 
 const tmp = (p) => fs.mkdtempSync(path.join(os.tmpdir(), p));
 const read = (f) => fs.readFileSync(f, 'utf8');

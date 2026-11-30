@@ -9,8 +9,8 @@ import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-export const PLUGIN = path.resolve(HERE, '..');
-const REPO = path.resolve(PLUGIN, '..', '..');
+const REPO = path.resolve(HERE, '..');
+export const PLUGIN = path.join(REPO, 'plugins', 'my');
 const ISSUE_URL = 'https://github.com/mykim711231/my/issues/new';
 
 export const GROUPS = [
@@ -108,7 +108,7 @@ function routerBody(root, { keywords, version }, onefile) {
     '|---|---|---|',
     ...rows,
     '',
-    read(path.join(root, 'templates', 'web', 'common.md')).trim(),
+    read(path.join(HERE, 'web', 'common.md')).trim(),
     '',
     '## 태도 규칙',
     '',
@@ -169,7 +169,7 @@ export function build({ root = PLUGIN, out = path.join(REPO, 'dist', 'web') } = 
   };
   const chatgptEntries = [
     ['.codex-plugin/plugin.json', Buffer.from(JSON.stringify(chatgptManifest, null, 2) + '\n')],
-    [iconPath, fs.readFileSync(path.join(root, 'templates', 'web', 'icon.svg'))],
+    [iconPath, fs.readFileSync(path.join(HERE, 'web', 'icon.svg'))],
     ...pluginSkills,
   ];
   fs.writeFileSync(path.join(out, 'my-chatgpt-plugin.zip'), zip(chatgptEntries));

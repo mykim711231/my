@@ -15,6 +15,7 @@ import { projectRoot } from './work.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const TEMPLATES = path.resolve(HERE, '..', 'templates', 'project');
+const STACK_GUIDES = { fastapi: 'FastAPI.md', pwa: 'PWA.md', spring: 'SpringBoot.md' };
 
 const pad = (n) => String(n).padStart(2, '0');
 // 템플릿이 CRLF로 받아졌어도(Windows git autocrlf) LF로 읽는다.
@@ -32,20 +33,15 @@ const LATER = new Set(['title']);
 export const TRACE_HEAD = '<!-- 생성됨 — 직접 수정 금지 -->';
 
 export function stacks(dir = TEMPLATES) {
-  const d = path.join(dir, 'stacks');
-  if (!fs.existsSync(d)) return [];
-  return fs
-    .readdirSync(d, { withFileTypes: true })
-    .filter((e) => e.isDirectory())
-    .map((e) => {
-      const part = path.join(d, e.name, 'stack.part.md');
-      const head = fs.existsSync(part) ? fs.readFileSync(part, 'utf8').split('\n')[0].replace(/^#+\s*/, '') : '';
-      return { name: e.name, title: head.replace(/\s*\(`\{\{root\}\}`\)$/, '') };
-    });
+  const guides = [];
+  for (const [name, file] of Object.entries(STACK_GUIDES)) {
+    const guide = path.join(dir, 'stacks', file);
+    if (!fs.existsSync(guide)) continue;
+    const head = readTemplate(guide).split('\n')[0].replace(/^#+\s*/, '');
+    guides.push({ name, title: head.replace(/\s*\(`\{\{root\}\}`\)$/, '') });
+  }
+  return guides;
 }
-
-// 파일 이름의 dot- 앞머리를 .으로 바꾼다.
-const outName = (rel) => rel.split('/').map((s) => (s.startsWith('dot-') ? '.' + s.slice(4) : s)).join('/');
 
 export function render(text, vars, where) {
   return text.replace(/\{\{([A-Za-z]+)\}\}/g, (m, k) => {
@@ -93,29 +89,23 @@ export function plan(root, specs, { name, gemini = false, vars = {}, date = toda
     if (!base.package) throw new Error('spring 스택은 --var package=<패키지>(예: com.example.app)가 필요하다');
     if (!/^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/.test(base.package)) throw new Error(`패키지 이름이 올바르지 않다: ${base.package}`);
   }
-  if (base.package) base.packagePath = base.package.replace(/\./g, '/');
   const files = [];
   const add = (rel, src, v) => {
-    const target = render(outName(rel), v, src);
+    const target = render(rel, v, src);
     files.push({ path: target, content: render(readTemplate(src), v, src) });
   };
   const common = path.join(dir, 'common');
   const cv = { ...base, root: '.', contracts: 'contracts' };
   for (const rel of walk(common)) {
+    if (!rel.endsWith('.md')) continue;
     if (rel === 'GEMINI.md' && !gemini) continue;
     add(rel, path.join(common, rel), cv);
   }
   const stackMd = files.find((f) => f.path === 'docs/stack.md');
   for (const s of list) {
-    const sdir = path.join(dir, 'stacks', s.stack);
     const v = { ...base, root: s.root, contracts: s.root === '.' ? 'contracts' : slash(path.relative(s.root, 'contracts')) };
-    for (const sub of ['files', 'sample'])
-      for (const rel of walk(path.join(sdir, sub))) {
-        const out = s.root === '.' ? rel : `${s.root}/${rel}`;
-        add(out, path.join(sdir, sub, rel), v);
-      }
-    const part = path.join(sdir, 'stack.part.md');
-    if (stackMd && fs.existsSync(part)) stackMd.content = stackMd.content.replace(/\n*$/, '\n\n') + render(readTemplate(part), v, part);
+    const guide = path.join(dir, 'stacks', STACK_GUIDES[s.stack]);
+    if (stackMd) stackMd.content = stackMd.content.replace(/\n*$/, '\n\n') + render(readTemplate(guide), v, guide);
   }
   for (const f of files) f.exists = fs.existsSync(path.join(root, f.path));
   return { stacks: list, files };
@@ -282,7 +272,11 @@ export function check(root) {
     const text = raw.toString('utf8');
     if (/^(```|~~~)\s*mermaid/m.test(text)) mermaid = true;
     for (const p of encodingProblems(raw)) add(f, p.kind, p.detail);
-    for (const p of headingProblems(text)) add(f, p.kind, p.detail);
+    const initializrHelp = f === path.join(root, 'HELP.md')
+      && /^# Getting Started\r?\n/.test(text)
+      && text.includes('https://docs.spring.io/spring-boot/')
+      && fs.existsSync(path.join(root, 'gradle', 'wrapper', 'gradle-wrapper.properties'));
+    if (!initializrHelp) for (const p of headingProblems(text)) add(f, p.kind, p.detail);
     for (const p of linkProblems(f, text)) add(f, p.kind, p.detail);
   }
   if (mermaid) notes.push('Mermaid 미검증');

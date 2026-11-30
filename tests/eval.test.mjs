@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { addHistory, cases, cost, lastHistory, lint } from '../plugins/my/scripts/eval.mjs';
-import { ablate } from '../plugins/my/scripts/eval-ablate.mjs';
+import { ablate } from '../tools/eval-ablate.mjs';
 
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'my-eval-'));
 const write = (root, f, text) => {
@@ -79,6 +79,25 @@ test('ablate: 지정한 쪽에서만 줄을 빼고, 원본·결과 폴더는 그
 
   const all = ablate({ root, line: '동의로 시작하지', out: path.join(out, '2') });
   assert.equal(all.removed.length, 2);
+});
+
+test('저장소의 평가 사례를 원본 유지·변경 복사본 양쪽에 담는다', () => {
+  const root = tmp();
+  const evalDir = tmp();
+  const out = tmp();
+  write(root, 'skills/s/SKILL.md', '# s\n- 비교할 지시\n');
+  write(evalDir, 'c/prompt.md', 'sample');
+  write(evalDir, 'c/graders/criteria.md', 'expected');
+  write(evalDir, 'results/old/a.txt', 'old');
+  const baseline = ablate({ root, evalDir, baseline: true, out: path.join(out, 'base') });
+  const changed = ablate({ root, evalDir, line: '비교할 지시', out: path.join(out, 'changed') });
+  assert.deepEqual(cases(root, { base: evalDir }), cases(baseline.copy));
+  assert.deepEqual(cases(baseline.copy), cases(changed.copy));
+  assert.equal(read(baseline.copy, 'evals/c/graders/criteria.md'), read(changed.copy, 'evals/c/graders/criteria.md'));
+  assert.match(read(baseline.copy, 'skills/s/SKILL.md'), /비교할 지시/);
+  assert.equal(read(changed.copy, 'skills/s/SKILL.md'), '# s\n');
+  assert.ok(!fs.existsSync(path.join(baseline.copy, 'evals', 'results')));
+  assert.ok(!fs.existsSync(path.join(root, 'evals')));
 });
 
 test('ablate: 태도 훅만 빼고 키워드 훅은 남긴다, 맞는 줄이 없으면 복사본을 지우고 오류', () => {
