@@ -9,6 +9,23 @@ import { build, section, demote, sources, zip, GROUPS, PLUGIN } from '../pack-we
 const tmp = (p) => fs.mkdtempSync(path.join(os.tmpdir(), p));
 const read = (f) => fs.readFileSync(f, 'utf8');
 
+test('인계 양식: 웹과 로컬의 앞머리 키와 절 제목이 같은 순서로 있다', () => {
+  const local = read(path.join(PLUGIN, 'templates', 'handoff.md'));
+  const chat = read(path.join(PLUGIN, 'skills', 'work-end', 'chat.md'));
+  const web = chat.match(/^```markdown\r?\n([\s\S]*?)^```/m);
+  assert.ok(web, 'work-end/chat.md에 Markdown 인계 양식이 있어야 한다');
+
+  const structure = (text) => {
+    const frontmatter = text.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n/);
+    assert.ok(frontmatter, '인계 양식에 앞머리가 있어야 한다');
+    return {
+      keys: [...frontmatter[1].matchAll(/^([\w-]+):/gm)].map((match) => match[1]),
+      headings: [...text.matchAll(/^## (.+)/gm)].map((match) => match[1].trim()),
+    };
+  };
+  assert.deepEqual(structure(web[1]), structure(local));
+});
+
 // 중앙 디렉터리를 따라 zip을 풀어 { 이름: Buffer }로 돌려준다.
 function unzip(buf) {
   const end = buf.lastIndexOf(Buffer.from([0x50, 0x4b, 0x05, 0x06]));

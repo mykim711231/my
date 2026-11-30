@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -7,6 +8,30 @@ import { loadTable, route, respond, stance, MARKER } from '../keyword.mjs';
 
 const T = loadTable();
 const SCRIPT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'keyword.mjs');
+const PLUGIN = path.resolve(path.dirname(SCRIPT), '..');
+
+test('키워드에 등록한 스킬의 본문이 존재한다', () => {
+  for (const { form, skill } of T.commands) {
+    const target = path.join('skills', skill, 'SKILL.md');
+    assert.ok(fs.statSync(path.join(PLUGIN, target), { throwIfNoEntry: false })?.isFile(),
+      `${form}: ${target}`);
+  }
+});
+
+test('훅에 등록한 Node 스크립트가 존재한다', () => {
+  const config = JSON.parse(fs.readFileSync(path.join(PLUGIN, 'hooks', 'hooks.json'), 'utf8'));
+  for (const [event, groups] of Object.entries(config.hooks)) {
+    for (const { hooks } of groups) {
+      for (const { type, command } of hooks) {
+        if (type !== 'command' || !/^node\s/.test(command)) continue;
+        const script = command.match(/^node\s+"\$\{CLAUDE_PLUGIN_ROOT\}\/([^"]+)"/);
+        assert.ok(script, `${event}: 스크립트 경로를 읽을 수 없음 (${command})`);
+        assert.ok(fs.statSync(path.join(PLUGIN, script[1]), { throwIfNoEntry: false })?.isFile(),
+          `${event}: ${script[1]}`);
+      }
+    }
+  }
+});
 const skillOf = (s) => {
   const r = route(s, T);
   return r && (r.kind === 'match' ? r.cmd.skill : 'usage');
