@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { Conflict, diff } from '../change-apply.mjs';
-import { applySync, importCycles, plan, planRules, planSkills } from '../sync.mjs';
+import { Conflict, diff } from '../plugins/my/scripts/change-apply.mjs';
+import { applySync, importCycles, plan, planRules, planSkills } from '../plugins/my/scripts/sync.mjs';
 
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'my-sync-'));
 const write = (root, f, text) => {

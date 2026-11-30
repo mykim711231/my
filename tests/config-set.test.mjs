@@ -5,9 +5,9 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { planChange, applyChange, buildTable, suggestLearnRoot, orphanProjects, normalizePath, resolveConfig } from '../config.mjs';
+import { planChange, applyChange, buildTable, suggestLearnRoot, orphanProjects, normalizePath, resolveConfig } from '../plugins/my/scripts/config.mjs';
 
-const SCRIPT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'config.mjs');
+const SCRIPT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'plugins', 'my', 'scripts', 'config.mjs');
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'my-cfg-'));
 const cfgFile = (home) => path.join(home, '.my', 'config.json');
 const writeCfg = (home, obj) => {

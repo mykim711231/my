@@ -70,12 +70,18 @@ GitHub 계정, Git, Node.js가 필요하다. `YOUR_GITHUB_ID`는 내 GitHub 계�
 `my` 플러그인 자체를 검증하려면 포크의 저장소 루트에서 실행한다.
 
 ```powershell
-node --test "plugins/my/scripts/test/*.test.mjs"
+node --test "tests/*.test.mjs"
 ```
 
 저장소 루트에서 `node --test`를 범위 없이 실행하면 PWA 템플릿의 예제 테스트도 수집된다.
 
 `my`로 생성한 프로젝트를 검증하려면 생성된 프로젝트 루트에서 해당 프로젝트의 `docs/stack.md`에 안내된 검증 명령을 실행한다.
+
+## 설치본에 포함되는 개발 파일
+
+- `tests/`는 원본 저장소의 루트에 있다. `마이 플러그인 개선`은 원본에서 테스트를 실행하며, 마켓플레이스는 `plugins/my/`를 설치한다. [검증 이력](../test-history.md)
+- `evals/`는 현재 `마이 플러그인 평가`가 설치본에서 읽는 평가 입력과 채점 기준이다. 설치본에서 제외하려면 평가가 원본의 사례를 찾도록 먼저 바꾼다.
+- `templates/`에는 `마이 작업 종료`, 학습 노트 작성, 프로젝트 생성에 쓰는 양식이 들어 있다. 이 양식은 해당 기능을 제공하는 설치본에 포함한다.
 
 `plugin-apply`와 `plugin-eval`은 웹 채팅에서 하지 않는다.
 

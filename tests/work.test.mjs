@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { latestHandoff, newHandoff, specTasks, nextItems, specs, buildStatus } from '../work.mjs';
+import { latestHandoff, newHandoff, specTasks, nextItems, specs, buildStatus } from '../plugins/my/scripts/work.mjs';
 
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'my-work-'));
 const write = (root, f, text) => {

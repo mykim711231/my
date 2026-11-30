@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { buildTrace, check, newSpec, plan, render, scaffold, stacks, writeTrace } from '../project.mjs';
+import { buildTrace, check, newSpec, plan, render, scaffold, stacks, writeTrace } from '../plugins/my/scripts/project.mjs';
 
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'my-project-'));
 const write = (root, f, text) => {

@@ -1,0 +1,7 @@
+# 플러그인 검증 이력
+
+| 버전 | 검증 명령 | 결과 |
+| --- | --- | --- |
+| `0.11.7` | `node --test "tests/*.test.mjs"` | 95개 통과, 실패 0개 |
+| `0.11.7` | `claude plugin validate plugins/my` | 매니페스트 검증 통과 |
+| `0.11.7` | 격리된 Codex에서 로컬 마켓플레이스 등록 및 `codex plugin add my@my` | 테스트 파일 0개, 현황 스크립트 실행 확인 |

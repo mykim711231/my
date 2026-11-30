@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { pluginDir, listItems, findItem, checkVersions, nextVersion, bump, markDone, dirtyCount } from '../apply.mjs';
-import { writeIssue } from '../issue.mjs';
-import { buildStatus } from '../status.mjs';
+import { pluginDir, listItems, findItem, checkVersions, nextVersion, bump, markDone, dirtyCount } from '../plugins/my/scripts/apply.mjs';
+import { writeIssue } from '../plugins/my/scripts/issue.mjs';
+import { buildStatus } from '../plugins/my/scripts/status.mjs';
 
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'my-apply-'));
 

@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { prepare, apply, rollback, summary, Conflict } from '../change-apply.mjs';
+import { prepare, apply, rollback, summary, Conflict } from '../plugins/my/scripts/change-apply.mjs';
 
 const tmp = (p) => fs.mkdtempSync(path.join(os.tmpdir(), p));
 const read = (f) => (fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : null);

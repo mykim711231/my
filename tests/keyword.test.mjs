@@ -4,10 +4,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { loadTable, route, respond, stance, MARKER } from '../keyword.mjs';
+import { loadTable, route, respond, stance, MARKER } from '../plugins/my/scripts/keyword.mjs';
 
 const T = loadTable();
-const SCRIPT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'keyword.mjs');
+const SCRIPT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'plugins', 'my', 'scripts', 'keyword.mjs');
 const PLUGIN = path.resolve(path.dirname(SCRIPT), '..');
 
 test('키워드에 등록한 스킬의 본문이 존재한다', () => {

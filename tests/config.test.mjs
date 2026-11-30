@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { resolveConfig, normalizePath, pathKey } from '../config.mjs';
+import { resolveConfig, normalizePath, pathKey } from '../plugins/my/scripts/config.mjs';
 
 function makeHome(config, known) {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'my-config-'));

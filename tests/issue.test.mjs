@@ -6,10 +6,10 @@ import path from 'node:path';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { fileURLToPath } from 'node:url';
-import { writeIssue, parseArgs, titleOf, dataDir } from '../issue.mjs';
-import { frontmatter, buildStatus } from '../status.mjs';
+import { writeIssue, parseArgs, titleOf, dataDir } from '../plugins/my/scripts/issue.mjs';
+import { frontmatter, buildStatus } from '../plugins/my/scripts/status.mjs';
 
-const SCRIPT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'issue.mjs');
+const SCRIPT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'plugins', 'my', 'scripts', 'issue.mjs');
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'my-issue-'));
 
 test('기록 파일: 현황이 읽는 머리말과 본문', () => {

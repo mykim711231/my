@@ -4,9 +4,9 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { snap, check as guardCheck, restore } from '../guard.mjs';
-import { learnRoot, newNote, importNote, relink, topics, check, log, stage, applyStaged } from '../learn.mjs';
-import { summary } from '../change-apply.mjs';
+import { snap, check as guardCheck, restore } from '../plugins/my/scripts/guard.mjs';
+import { learnRoot, newNote, importNote, relink, topics, check, log, stage, applyStaged } from '../plugins/my/scripts/learn.mjs';
+import { summary } from '../plugins/my/scripts/change-apply.mjs';
 
 const tmp = (p) => fs.mkdtempSync(path.join(os.tmpdir(), p));
 const read = (f) => fs.readFileSync(f, 'utf8');

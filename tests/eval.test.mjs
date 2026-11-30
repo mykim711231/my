@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { addHistory, cases, cost, lastHistory, lint } from '../eval.mjs';
-import { ablate } from '../eval-ablate.mjs';
+import { addHistory, cases, cost, lastHistory, lint } from '../plugins/my/scripts/eval.mjs';
+import { ablate } from '../plugins/my/scripts/eval-ablate.mjs';
 
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'my-eval-'));
 const write = (root, f, text) => {
