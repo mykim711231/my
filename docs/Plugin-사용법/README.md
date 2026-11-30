@@ -65,6 +65,18 @@ GitHub 계정, Git, Node.js가 필요하다. `YOUR_GITHUB_ID`는 내 GitHub 계�
 3. 반영할 항목을 고르고 수정안과 diff를 검토해 승인한다. 스킬은 내 체크아웃에 적용하고, 검증을 통과하면 버전을 올린 뒤 커밋 여부를 묻는다. 구조 검증에는 Claude Code의 `plugin-dev` 또는 `claude plugin validate`가 필요하므로, 다른 도구에서 개선할 때도 Claude Code를 준비한다.
 4. 각 안내서의 업데이트 절차로 변경을 반영한다. GitHub에서 내 포크를 설치했다면 검증한 커밋을 포크에 푸시하고 마켓플레이스를 갱신한다. 원본에도 공유하려면 포크에서 PR을 연다.
 
+## 테스트 실행
+
+`my` 플러그인 자체를 검증하려면 포크의 저장소 루트에서 실행한다.
+
+```powershell
+node --test "plugins/my/scripts/test/*.test.mjs"
+```
+
+저장소 루트에서 `node --test`를 범위 없이 실행하면 PWA 템플릿의 예제 테스트도 수집된다.
+
+`my`로 생성한 프로젝트를 검증하려면 생성된 프로젝트 루트에서 해당 프로젝트의 `docs/stack.md`에 안내된 검증 명령을 실행한다.
+
 `plugin-apply`와 `plugin-eval`은 웹 채팅에서 하지 않는다.
 
 ---
