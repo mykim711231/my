@@ -22,7 +22,6 @@
     { "form": "플러그인 현황", "skill": "plugin-status" },
     { "form": "플러그인 문제 {내용}", "skill": "plugin-issue" },
     { "form": "플러그인 개선", "skill": "plugin-apply" },
-    { "form": "플러그인 평가", "skill": "plugin-eval" },
     { "form": "플러그인 설정", "skill": "plugin-config" }
   ]
 }

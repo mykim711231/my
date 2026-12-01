@@ -78,11 +78,10 @@ node --test "tests/*.test.mjs"
 ## 원본 저장소와 설치본의 파일
 
 - `tests/`는 원본 저장소의 루트에 있다. `마이 플러그인 개선`은 원본에서 테스트를 실행하며, 마켓플레이스는 `plugins/my/`를 설치한다. [검증 이력](../test-history.md)
-- 저장소 루트의 `evals/`는 평가 입력과 채점 기준이다. `마이 플러그인 평가`는 `plugin_src`로 지정한 체크아웃에서 이 자료를 읽고 `tools/eval-ablate.mjs`로 평가용 복사본을 만든다.
 - 웹 업로드 파일은 원본 저장소에서 `node tools/pack-web.mjs`로 만든다.
 - `templates/`에는 `마이 작업 종료`, 학습 노트 작성, 프로젝트 생성에 쓰는 양식이 들어 있다. 이 양식은 해당 기능을 제공하는 설치본에 포함한다.
 
-`plugin-apply`와 `plugin-eval`은 웹 채팅에서 하지 않는다.
+`plugin-apply`는 로컬 도구에서 실행한다.
 
 ---
 

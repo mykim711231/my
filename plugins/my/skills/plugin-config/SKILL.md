@@ -19,7 +19,7 @@ description: my 플러그인 설정 현황표를 보여 주고, 원하면 항목
      - `learn_target`: "프로젝트 학습 폴더(`project`) / 중앙 학습 폴더(`central`)". `central`을 골랐는데 `learn_root`가 없으면 이어서 `learn_root`를 묻는다.
      - `project_learn_dir`: 프로젝트 루트 기준 상대 경로. 절대 경로와 `..`는 받지 않는다.
      - `learn_root`, `plugin_src`: 절대 경로. `learn_root`는 현황표의 제안값을 선택지로 주고, 다른 경로는 직접 입력으로 받는다.
-   - 켜고 끄기(`work_end_question`, `usage_log`): 여러 개를 한 번에 고르게 하고, 고른 것의 켬/끔을 바꾼다.
+   - 작업 종료 질문(`work_end_question`): 켬 또는 끔을 고른다.
    - Mermaid 검사 방식(`mermaid_check`): "저장할 때마다(`hook`) / 완료 전에만(`finish`) / 끔(`off`)".
    - `learn_target`, `project_learn_dir`, `mermaid_check`는 값을 고른 뒤 적용 범위를 따로 묻는다: "방금 고른 값(<키>=<값>)을 어디에 적용할까?" → "이 프로젝트에만 적용 / 모든 프로젝트에 적용(기본값)". 이 프로젝트에만이면 `--project`를 붙인다. git 루트 밖이면 묻지 않고 모든 프로젝트로 하고, 그렇게 했다고 한 줄 알린다.
    - 답이 범위 선택지와 다른 말(예: "중앙 학습 폴더로", "전체 폴더")이면 해석해서 진행하지 말고, "이 질문은 적용 범위다. 저장 위치는 따로 고른다"를 덧붙여 같은 선택지로 다시 묻는다.

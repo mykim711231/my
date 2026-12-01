@@ -45,7 +45,7 @@ codex plugin add my@my
 | ChatGPT | `my-chatgpt-plugin.zip`을 새 플러그인으로 업로드 | 입력창에서 `my`를 선택하고 `마이 플러그인 현황` | 모델이 표로 판단 | [ChatGPT](docs/Plugin-사용법/web-chatgpt.md) |
 | Gemini | `dist/web/my/` 폴더를 스킬로 업로드 | `마이 플러그인 현황` | 모델이 표로 판단 | [Gemini](docs/Plugin-사용법/web-gemini.md) |
 
-웹 채팅에서는 결과를 화면과 Markdown으로 받습니다. `마이 작업 종료`로 받은 인계 파일을 새 대화에 첨부하고 `마이 작업 이어서`로 계속할 수 있습니다. 키워드 23개 중 21개를 채팅 모드에서 쓸 수 있습니다. `마이 플러그인 개선`과 `마이 플러그인 평가`는 로컬 전용입니다.
+웹 채팅에서는 결과를 화면과 Markdown으로 받습니다. `마이 작업 종료`로 받은 인계 파일을 새 대화에 첨부하고 `마이 작업 이어서`로 계속할 수 있습니다. 키워드 22개 중 21개를 채팅 모드에서 쓸 수 있습니다. `마이 플러그인 개선`은 로컬 전용입니다.
 
 저장소 루트에서 아래 명령으로 `dist/web/`에 웹 패키지를 만듭니다.
 
@@ -113,7 +113,6 @@ node tools/pack-web.mjs
 | `plugin-status` | `마이 플러그인 현황` | 설치 버전, 전체 키워드, 최근 변경 이력, 설정 요약과 개선 대기 건수를 보여 줍니다. |
 | `plugin-issue` | `마이 플러그인 문제 {내용}` | 사용 중 겪은 문제나 개선 아이디어를 한 건 기록하고, 나중에 찾을 수 있도록 개선 ID를 알려 줍니다. |
 | `plugin-apply` | `마이 플러그인 개선` | 기록된 개선 항목의 수정안을 보여 주고, 승인 후 원본에 적용해 테스트하고 버전을 올립니다. |
-| `plugin-eval` | `마이 플러그인 평가` | 스킬 지시가 여전히 필요한지 정적 점검하고, 평가 사례·모델·비용이 승인되면 결과를 비교합니다. |
 | `plugin-config` | `마이 플러그인 설정` | 플러그인 원본 경로와 학습 노트 저장 위치 등 현재 설정을 보여 주고, 승인 후 변경합니다. |
 
 웹에서 `마이 플러그인 문제 {내용}`을 입력하면 이슈 제목과 본문 초안을 받습니다. GitHub에서 이슈를 작성하려면 로그인이 필요합니다. [GitHub 새 이슈](https://github.com/mykim711231/my/issues/new)
@@ -134,8 +133,7 @@ my/
 │   ├── hooks/                           # 세션 시작·프롬프트 제출 훅 등록
 │   ├── scripts/                         # 키워드 라우팅, 파일 처리, 검증
 │   └── templates/                       # 인계·학습·프로젝트 Markdown 양식
-├── tools/                              # 웹 패키징과 평가용 복사본 생성
-├── evals/                              # 원본 저장소의 모델 평가 입력과 채점 기준
+├── tools/                              # 웹 패키징 도구와 공통 자료
 ├── tests/                              # 원본 저장소에서 실행하는 회귀 테스트
 └── docs/
     ├── Plugin-사용법/                  # 도구별 설치·호출·업데이트 가이드
@@ -151,7 +149,6 @@ my/
 | `마이 …` 호출 문구나 연결 대상 | [키워드 표](plugins/my/scripts/keywords.json). 자동 호출이 안 되면 [훅 등록](plugins/my/hooks/hooks.json)과 [라우팅 스크립트](plugins/my/scripts/keyword.mjs)를 확인합니다. |
 | 인계 문서·학습 노트·프로젝트 생성 | 출력 양식은 [templates](plugins/my/templates), 파일을 만들고 읽는 동작은 [scripts](plugins/my/scripts)의 `work.mjs`, `learn.mjs`, `project.mjs`를 확인합니다. |
 | 웹 업로드 패키지 | [pack-web.mjs](tools/pack-web.mjs)와 [웹 공통 자료](tools/web)를 확인합니다. |
-| 평가 입력이나 통과 기준 | [evals](evals)의 사례별 `prompt.md`와 `graders/`를 확인합니다. 평가할 때만 사례를 평가용 복사본에 넣습니다. |
 | 변경 후 기존 동작 검증 | [tests](tests)에서 관련 테스트를 찾고, 저장소 루트에서 `node --test "tests/*.test.mjs"`를 실행합니다. 검증 결과는 [검증 이력](docs/test-history.md)에 기록합니다. |
 
 ## 내 포크 개선하기

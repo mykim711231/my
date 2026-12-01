@@ -83,7 +83,7 @@ test('현황: 구현된 키워드만 표에, 미구현이 없으면 그 묶음�
   const out = buildStatus({ env: { CLAUDE_PLUGIN_DATA: tmp() }, home: tmp(), cwd: tmp() });
   const table = out.split('### 키워드 → 동작')[1].split('\n### ')[0];
   assert.match(table, /`plugin-apply`/);
-  assert.match(table, /`plugin-eval`/);
+  assert.match(table, /`plugin-apply`/);
   assert.doesNotMatch(table, /미구현/);
   assert.doesNotMatch(out, /아직 없는 키워드/);
 });

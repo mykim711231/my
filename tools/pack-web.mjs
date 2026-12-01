@@ -20,7 +20,7 @@ export const GROUPS = [
   { file: 'sync.md', title: '설정 동기화', match: (s) => s === 'sync' },
   { file: 'plugin.md', title: '플러그인', match: (s) => s.startsWith('plugin-') },
 ];
-const LOCAL_ONLY = new Set(['plugin-apply', 'plugin-eval']);
+const LOCAL_ONLY = new Set(['plugin-apply']);
 
 const read = (f) => fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n');
 const groupOf = (skill) => GROUPS.find((g) => g.match(skill));

@@ -5,7 +5,6 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { resolveConfig, normalizePath } from './config.mjs';
-import { lastHistory } from './eval.mjs';
 import { dataDir } from './issue.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -129,8 +128,6 @@ export function buildStatus({ env = process.env, home = os.homedir(), cwd = proc
     out.push('- 주의: 플러그인을 제거하면 이 기록도 지워진다. 남기려면 `claude plugin uninstall my@my --keep-data`.');
   }
   if (imp.count > 0) out.push('- 기록은 이 PC에만 있고 다른 PC와 공유되지 않는다.');
-  const ev = lastHistory(path.join(dd.dir, 'eval-history.md'));
-  out.push(ev ? `- 마지막 평가: ${ev.date}, ${ev.model}, ${ev.score}` : '- 마지막 평가: 기록 없음 (`마이 플러그인 평가`)');
   out.push('');
 
   out.push(

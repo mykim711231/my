@@ -51,7 +51,7 @@ test('잘못된 값과 모르는 키는 그 항목만 기본값, 경고', () => 
   const home = makeHome({ learn_target: 'nowhere', usage_log: false, foo: 1, project_learn_dir: '../x' });
   const r = run(home);
   assert.deepEqual(r.values.learn_target, { value: 'project', source: 'default' });
-  assert.deepEqual(r.values.usage_log, { value: false, source: 'global' });
+  assert.ok(!Object.hasOwn(r.values, 'usage_log'));
   assert.deepEqual(r.values.project_learn_dir, { value: 'docs/learn', source: 'default' });
   assert.equal(r.warnings.length, 3);
 });

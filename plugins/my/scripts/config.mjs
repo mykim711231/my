@@ -17,7 +17,6 @@ export const DEFAULTS = {
   project_learn_dir: 'docs/learn',
   learn_root: null,
   work_end_question: true,
-  usage_log: true,
   mermaid_check: 'hook',
 };
 const PATH_KEYS = new Set(['plugin_src', 'learn_root']);
@@ -32,7 +31,6 @@ const VALID = {
   project_learn_dir: (v) =>
     typeof v === 'string' && v.trim() !== '' && !path.isAbsolute(v) && !v.split(/[\\/]/).includes('..'),
   work_end_question: (v) => typeof v === 'boolean',
-  usage_log: (v) => typeof v === 'boolean',
   mermaid_check: (v) => ['hook', 'finish', 'off'].includes(v),
 };
 
@@ -112,7 +110,7 @@ export function resolveConfig({
   let projectEntry = {};
   if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
     for (const [k, v] of Object.entries(raw)) {
-      if (k === 'projects') continue;
+      if (k === 'projects' || k === 'usage_log') continue;
       const ok = accept(k, v, 'config', warnings);
       if (ok !== undefined) global[k] = ok;
     }
@@ -124,6 +122,7 @@ export function resolveConfig({
       for (const [p, vals] of Object.entries(projects)) {
         if (!isAbs(p) || pathKey(p, platform) !== want) continue;
         for (const [k, v] of Object.entries(vals || {})) {
+          if (k === 'usage_log') continue;
           if (!PROJECT_KEYS.has(k)) {
             warnings.push(`projects["${p}"]: "${k}"는 프로젝트별로 둘 수 없어 무시`);
             continue;
@@ -179,7 +178,6 @@ export function pathState(p) {
 const SHOW = {
   learn_target: (v) => (v === 'project' ? '`project` (프로젝트 학습 폴더에 쓴다)' : '`central` (중앙 학습 폴더에 쓴다)'),
   work_end_question: (v) => (v ? '켬' : '끔'),
-  usage_log: (v) => (v ? '켬' : '끔'),
   mermaid_check: (v) => `\`${v}\` (${{ hook: '저장 훅 + 완료 전 검사', finish: '완료 전 검사만', off: '자동 검사 안 함' }[v]})`,
 };
 

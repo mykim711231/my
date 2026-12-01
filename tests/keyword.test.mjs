@@ -49,6 +49,7 @@ test('등록 양식은 해당 스킬로', () => {
   assert.equal(skillOf('마이 기존 소스 학습'), 'learn-source');
   assert.equal(skillOf('마이 플러그인 현황'), 'plugin-status');
   assert.equal(skillOf('마이 학습 점검'), 'learn-manage');
+  assert.notEqual(route('마이 플러그인 평가', T)?.kind, 'match');
 });
 
 test('고정 단어는 공백이나 끝에서 끊긴다: 현황판은 현황이 아니다(일반 대화)', () => {

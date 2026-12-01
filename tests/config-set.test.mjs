@@ -17,25 +17,26 @@ const writeCfg = (home, obj) => {
 
 test('미리보기는 파일을 만들지 않고, 저장은 해시가 맞을 때만', () => {
   const home = tmp();
-  const op = { type: 'set', key: 'usage_log', value: '끔' };
+  const op = { type: 'set', key: 'work_end_question', value: '끔' };
   const p = planChange(op, { home, root: null });
   assert.equal(fs.existsSync(cfgFile(home)), false);
-  assert.deepEqual(p.after, { usage_log: false });
+  assert.deepEqual(p.after, { work_end_question: false });
   assert.throws(() => applyChange(op, 'wrong', { home, root: null }), /바뀌었다/);
   applyChange(op, p.expect, { home, root: null });
-  assert.deepEqual(JSON.parse(fs.readFileSync(cfgFile(home), 'utf8')), { usage_log: false });
-  assert.equal(resolveConfig({ home, root: null, env: {} }).values.usage_log.source, 'global');
+  assert.deepEqual(JSON.parse(fs.readFileSync(cfgFile(home), 'utf8')), { work_end_question: false });
+  assert.equal(resolveConfig({ home, root: null, env: {} }).values.work_end_question.source, 'global');
 });
 
 test('다른 키와 projects는 보존하고, 깨진 JSON이면 쓰지 않는다', () => {
   const home = tmp();
-  writeCfg(home, { mermaid_check: 'off', projects: { 'D:/a': { learn_target: 'central' } } });
+  writeCfg(home, { mermaid_check: 'off', usage_log: false, projects: { 'D:/a': { learn_target: 'central' } } });
   const p = planChange({ type: 'set', key: 'learn_root', value: 'D:/notes/' }, { home, root: null });
   assert.equal(p.after.mermaid_check, 'off');
+  assert.equal(p.after.usage_log, false);
   assert.deepEqual(p.after.projects, { 'D:/a': { learn_target: 'central' } });
   assert.equal(p.after.learn_root, normalizePath('D:/notes/'));
   writeCfg(home, '{ broken');
-  assert.throws(() => planChange({ type: 'set', key: 'usage_log', value: 'true' }, { home, root: null }), /깨져/);
+  assert.throws(() => planChange({ type: 'set', key: 'work_end_question', value: 'true' }, { home, root: null }), /깨져/);
 });
 
 test('값 검증과 프로젝트 범위 제한', () => {
@@ -43,6 +44,7 @@ test('값 검증과 프로젝트 범위 제한', () => {
   const o = { home, root: 'D:/proj' };
   assert.throws(() => planChange({ type: 'set', key: 'mermaid_check', value: 'always' }, o), /허용되지/);
   assert.throws(() => planChange({ type: 'set', key: 'nope', value: 'x' }, o), /모르는 키/);
+  assert.throws(() => planChange({ type: 'set', key: 'usage_log', value: '끔' }, o), /모르는 키/);
   assert.throws(() => planChange({ type: 'set', key: 'learn_root', value: 'D:/n', project: true }, o), /프로젝트별/);
   assert.throws(() => planChange({ type: 'set', key: 'learn_target', value: 'central', project: true }, { home, root: null }), /git 루트 밖/);
   const p = planChange({ type: 'set', key: 'learn_target', value: 'central', project: true }, o);
@@ -71,11 +73,11 @@ test('프로젝트 항목 지우기·옮기기', () => {
 
 test('현황표: env가 파일 값을 가리면 표시, 폴더 없는 프로젝트 목록', () => {
   const home = tmp();
-  writeCfg(home, { learn_root: 'D:/file-notes', projects: { 'D:/gone': { mermaid_check: 'off' } } });
+  writeCfg(home, { learn_root: 'D:/file-notes', usage_log: false, projects: { 'D:/gone': { mermaid_check: 'off' } } });
   const out = buildTable({ home, root: null, env: { MY_LEARN_ROOT: tmp() } });
   assert.match(out, /\| `learn_root` \| .* \| `env` \| .*env가 우선 적용 중 \(파일 값 "D:\/file-notes"\)/);
   assert.match(out, /폴더가 없는 프로젝트 항목\n\n- `D:\/gone`/);
-  assert.match(out, /\| `usage_log` \| 켬 \| `default` \|/);
+  assert.doesNotMatch(out, /usage_log/);
 });
 
 test('learn_root 제안값', () => {
