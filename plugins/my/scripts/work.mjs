@@ -58,6 +58,7 @@ export function newHandoff(root, { branch = '', spec = '', now = new Date(), tem
     .readFileSync(template, 'utf8')
     .replace(/\r\n/g, '\n') // 템플릿이 CRLF로 받아졌어도 LF로 쓴다
     .replace('{{branch}}', JSON.stringify(branch))
+    .replace('{{head}}', JSON.stringify(git(root, ['rev-parse', '--verify', 'HEAD']) ?? ''))
     .replace('{{spec}}', JSON.stringify(spec))
     .replace('{{date}}', `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`);
   fs.writeFileSync(file, text, { flag: 'wx' });
@@ -94,17 +95,38 @@ export function nextItems(file) {
   return m ? [...m[1].matchAll(/^\s*(?:[-*]|\d+\.)\s+(?:\[[ xX]\]\s+)?(.+)$/gm)].map((x) => x[1].trim()) : [];
 }
 
+function handoffComparison(root, handoff, head) {
+  const saved = frontmatter(handoff)?.head;
+  if (!saved) return '- 인계 커밋: 기록 없음 (이전 양식 또는 Git 정보 없음)';
+  if (!head || !/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/i.test(saved)) return '- 인계 커밋: 미확인';
+  if (!git(root, ['rev-parse', '--verify', saved + '^{commit}'])) {
+    return '- 인계 커밋: 로컬에 없음. 다른 기기의 푸시·동기화 상태를 확인한다.';
+  }
+  const counts = git(root, ['rev-list', '--left-right', '--count', saved + '...' + head]);
+  if (!counts) return '- 인계 커밋 비교: 미확인';
+  const [missing, added] = counts.split(/\s+/).map(Number);
+  if (missing) return '- 인계 커밋: 현재 HEAD의 이력에 포함되지 않음.';
+  return '- 인계 커밋: 현재 HEAD에 포함됨 (이후 ' + added + '커밋).';
+}
+
 const rel = (root, f) => (f ? path.relative(root, f).replace(/\\/g, '/') : '(없음)');
 
 export function buildContext(cwd = process.cwd()) {
   const { root, inGit } = projectRoot(cwd);
   const out = [`## 프로젝트: ${root}`, ''];
+  const head = inGit ? git(root, ['rev-parse', '--verify', 'HEAD']) : null;
   if (!inGit) out.push('- git 루트 없음 — 현재 폴더 기준', '');
   else {
     const branch = git(root, ['branch', '--show-current']) || '(분리된 HEAD)';
     const changed = (git(root, ['status', '--porcelain']) || '').split('\n').filter(Boolean);
     const log = git(root, ['log', '-5', '--format=%h %ad %s', '--date=short']) || '(커밋 없음)';
-    out.push(`- 브랜치: ${branch}`, `- 커밋 안 된 변경: ${changed.length}개`);
+    out.push(`- 브랜치: ${branch}`);
+    out.push('- 현재 HEAD: ' + (head ?? '없음'));
+    const upstream = git(root, ['rev-list', '--left-right', '--count', '@{upstream}...HEAD']);
+    out.push(upstream
+      ? '- 로컬에 저장된 추적 브랜치 기준: 뒤 ' + upstream.split(/\s+/)[0] + ', 앞 ' + upstream.split(/\s+/)[1] + ' (원격 최신 상태 미확인)'
+      : '- 추적 브랜치 비교: 미확인');
+    out.push(`- 커밋 안 된 변경: ${changed.length}개`);
     for (const l of changed.slice(0, 20)) out.push(`  - \`${l}\``);
     if (changed.length > 20) out.push(`  - … 외 ${changed.length - 20}개`);
     out.push('', '### 최근 커밋', '', ...log.split('\n').map((l) => `- ${l}`), '');
@@ -117,6 +139,7 @@ export function buildContext(cwd = process.cwd()) {
   out.push('### 문서', '', ...(docs.length ? docs : ['- 없음']));
   const h = latestHandoff(root);
   out.push('', `### 최근 인계 문서: ${rel(root, h)}`);
+  if (h) out.push(handoffComparison(root, h, head));
   const cfg = resolveConfig({ cwd: root });
   out.push('', `- 작업 종료 질문(work_end_question): ${cfg.values.work_end_question.value ? '켬' : '끔'}`);
   return out.join('\n') + '\n';

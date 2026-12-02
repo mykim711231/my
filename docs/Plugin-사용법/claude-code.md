@@ -27,9 +27,8 @@ claude plugin list
 
 | 하려는 일 | `마이` 키워드 | 슬래시 명령 |
 | --- | --- | --- |
-| 프로젝트 문서와 Git 상태 브리핑 | `마이 작업 시작` | `/my:work-start` |
+| 프로젝트 브리핑과 최근 인계 재개 | `마이 작업 시작` | `/my:work-start` |
 | 작업 요약과 인계 문서 작성 | `마이 작업 종료` | `/my:work-end` |
-| 최근 인계 문서에서 재개 | `마이 작업 이어서` | `/my:work-resume` |
 | 기존 소스 함께 읽기 | `마이 기존 소스 학습 ./src` | `/my:learn-source ./src` |
 | 요구사항과 명세 초안 만들기 | `마이 프로젝트 todo 정의` | `/my:project-define todo` |
 | 승인된 명세 구현하기 | `마이 프로젝트 todo 구현` | `/my:project-build todo` |

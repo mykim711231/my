@@ -33,9 +33,8 @@ C:/Users/YOUR_WINDOWS_USER/src/my/plugins/my/skills/plugin-status/SKILL.md를 �
 
 | 하려는 일 | Gemini 대화창에 입력 |
 | --- | --- |
-| 프로젝트 문서와 Git 상태 브리핑 | `…/skills/work-start/SKILL.md를 읽고 현재 프로젝트를 브리핑해 줘.` |
+| 프로젝트 브리핑과 최근 인계 재개 | `…/skills/work-start/SKILL.md를 읽고 현재 프로젝트를 브리핑해 줘.` |
 | 작업 요약과 인계 문서 작성 | `…/skills/work-end/SKILL.md를 읽고 이번 작업의 인계 문서를 작성해 줘.` |
-| 최근 인계 문서에서 재개 | `…/skills/work-resume/SKILL.md를 읽고 최근 인계 문서로 이어서 작업해 줘.` |
 | 기존 소스 함께 읽기 | `…/skills/learn-source/SKILL.md를 읽고 현재 프로젝트의 ./src를 대상으로 학습을 시작해 줘.` |
 | 요구사항과 명세 초안 만들기 | `…/skills/project-define/SKILL.md를 읽고 todo 프로젝트의 기능을 정의해 줘.` |
 | 설정 동기화 변경안 보기 | `…/skills/sync/SKILL.md를 읽고 gemini->codex 방향으로 동기화할 파일과 diff를 보여 줘.` |

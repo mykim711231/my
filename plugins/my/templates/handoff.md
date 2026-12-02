@@ -1,5 +1,6 @@
 ---
 branch: {{branch}}
+head: {{head}}
 spec: {{spec}}
 ---
 # 인계 {{date}}

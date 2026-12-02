@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { latestHandoff, newHandoff, specTasks, nextItems, specs, buildStatus } from '../plugins/my/scripts/work.mjs';
+import { execFileSync } from 'node:child_process';
+import { latestHandoff, newHandoff, specTasks, nextItems, specs, buildContext, buildStatus } from '../plugins/my/scripts/work.mjs';
 
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'my-work-'));
 const write = (root, f, text) => {
@@ -54,4 +55,27 @@ test('인계 문서: 템플릿이 CRLF로 받아졌어도(Windows autocrlf) LF�
   const text = fs.readFileSync(f, 'utf8');
   assert.ok(!text.includes('\r'), text);
   assert.match(text, /branch: "main"\n/);
+});
+
+test('작업 시작: 이전 양식과 현재 이력의 인계 커밋을 비교한다', () => {
+  const root = tmp();
+  const git = (...args) => execFileSync('git', args, { cwd: root, stdio: ['ignore', 'pipe', 'pipe'], encoding: 'utf8' }).trim();
+  const commit = (message) => git('-c', 'user.name=Smoke', '-c', 'user.email=smoke@example.test', '-c', 'commit.gpgsign=false', 'commit', '--allow-empty', '-m', message);
+  git('init', '-b', 'main');
+  commit('base');
+  const base = git('rev-parse', 'HEAD');
+  write(root, 'docs/handoff/20260101-0900.md', '---\nbranch: main\n---\n');
+  assert.match(buildContext(root), /인계 커밋: 기록 없음/);
+  git('checkout', '-b', 'laptop');
+  commit('laptop work');
+  const file = newHandoff(root, { branch: 'laptop', now: new Date(2026, 0, 1, 10) });
+  const head = git('rev-parse', 'HEAD');
+  assert.ok(fs.readFileSync(file, 'utf8').includes('head: "' + head + '"'));
+  commit('follow-up');
+  assert.match(buildContext(root), /현재 HEAD에 포함됨 \(이후 1커밋\)/);
+  git('checkout', 'main');
+  assert.equal(git('rev-parse', 'HEAD'), base);
+  assert.match(buildContext(root), /현재 HEAD의 이력에 포함되지 않음/);
+  fs.writeFileSync(file, '---\nbranch: laptop\nhead: ' + '0'.repeat(head.length) + '\n---\n');
+  assert.match(buildContext(root), /인계 커밋: 로컬에 없음/);
 });

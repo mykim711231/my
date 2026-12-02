@@ -44,6 +44,7 @@ test('일반 대화와 비슷한 말에는 반응하지 않는다', () => {
 });
 
 test('등록 양식은 해당 스킬로', () => {
+  assert.equal(skillOf('마이 작업 이어서'), null);
   assert.equal(skillOf('마이 작업 시작'), 'work-start');
   assert.equal(skillOf('  마이 작업 시작 오늘은 로그인 버그'), 'work-start');
   assert.equal(skillOf('마이 기존 소스 학습'), 'learn-source');
@@ -74,7 +75,7 @@ test('키워드 무시: 맨 앞에 \\, 따옴표, 백틱을 붙이면 반응하�
 test('양식 앞부분에서 끝나면 그 양식들만 사용법으로', () => {
   let r = route('마이 작업', T);
   assert.equal(r.kind, 'usage');
-  assert.equal(r.forms.length, 4);
+  assert.equal(r.forms.length, 3);
   r = route('마이 프로젝트 todo', T);
   assert.equal(r.kind, 'usage');
   assert.ok(r.forms.every((c) => c.form.startsWith('프로젝트 {name}')));
