@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.13.0 — 2026-12-02
+
+- learn-source를 설명형 학습으로 교체: 흐름 따라 읽기, 프로젝트 지도·요약 틀, 직접 실행 확인, READING_GUIDE 진도
+- learn-source의 explain.md·guide.md를 SKILL.md로 통합하고 삭제
+
 ## 0.12.1 — 2026-12-02
 
 - 작업 시작에 인계 재개를 통합하고 별도 작업 이어서 명령 제거.
