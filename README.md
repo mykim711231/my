@@ -121,6 +121,10 @@ node tools/pack-web.mjs
 
 명령을 실행하지 않고 이름만 말하려면 맨 앞에 `\`를 붙입니다. 예: `\마이 작업 종료는 언제 쓰나요?` 따옴표나 백틱으로 감싸도(`"마이 작업 종료"는…`) 키워드로 보지 않습니다.
 
+## 개발 환경과 명령
+
+프로젝트를 만들거나 설정을 동기화할 때 실제 명령을 실행하는 OS·셸과 체크아웃을 확인합니다. Windows 네이티브와 WSL2, macOS, Linux, 클라우드 CI·컨테이너·원격 개발 환경을 구분합니다. 프로젝트의 `docs/stack.md`에 지원할 환경과 명령을 적고, 실행한 환경의 검증 결과를 기록합니다.
+
 ## 저장소 구조
 
 ```text
@@ -150,7 +154,7 @@ my/
 | 인계 문서·프로젝트 생성 | 출력 양식은 [templates](plugins/my/templates), 파일을 만들고 읽는 동작은 [scripts](plugins/my/scripts)의 `work.mjs`, `project.mjs`를 확인합니다. |
 | 웹 업로드 패키지 | [pack-web.mjs](tools/pack-web.mjs)와 [웹 공통 자료](tools/web)를 확인합니다. |
 | 변경 후 기존 동작 검증 | [tests](tests)에서 관련 테스트를 찾고, 저장소 루트에서 `node --test "tests/*.test.mjs"`를 실행합니다. 검증 결과는 [검증 이력](docs/test-history.md)에 기록합니다. |
-| 모델 교체 후 스킬 동작 검증 | [모델 교체 후 동작 점검](docs/model-smoke-tests.md)의 대표 사례를 같은 입력과 조건으로 실행하고 결과를 기록합니다. |
+| 모델 업데이트·제공사 변경·로컬 LLM 검증 | [모델 교체 후 동작 점검](docs/model-smoke-tests.md)의 절차로 도구·채팅 모드 지원 범위를 확인하고, 대표 사례와 실패 대응 결과를 기록합니다. |
 
 ## 내 포크 개선하기
 
