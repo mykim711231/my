@@ -150,6 +150,7 @@ my/
 | 인계 문서·학습 노트·프로젝트 생성 | 출력 양식은 [templates](plugins/my/templates), 파일을 만들고 읽는 동작은 [scripts](plugins/my/scripts)의 `work.mjs`, `learn.mjs`, `project.mjs`를 확인합니다. |
 | 웹 업로드 패키지 | [pack-web.mjs](tools/pack-web.mjs)와 [웹 공통 자료](tools/web)를 확인합니다. |
 | 변경 후 기존 동작 검증 | [tests](tests)에서 관련 테스트를 찾고, 저장소 루트에서 `node --test "tests/*.test.mjs"`를 실행합니다. 검증 결과는 [검증 이력](docs/test-history.md)에 기록합니다. |
+| 모델 교체 후 스킬 동작 검증 | [모델 교체 후 동작 점검](docs/model-smoke-tests.md)의 대표 사례를 같은 입력과 조건으로 실행하고 결과를 기록합니다. |
 
 ## 내 포크 개선하기
 
