@@ -2,6 +2,8 @@
 
 | 버전 | 검증 명령 | 결과 |
 | --- | --- | --- |
+| `0.11.9` | `node --test "tests/*.test.mjs"` | 90개 통과, 실패 0개 |
+| `0.11.9` | `claude plugin validate plugins/my` | 매니페스트 검증 통과 |
 | `0.11.8` | `node --test "tests/*.test.mjs"` | 97개 통과, 실패 0개 |
 | `0.11.8` | `claude plugin validate plugins/my` | 매니페스트 검증 통과 |
 | `0.11.7` | `node --test "tests/*.test.mjs"` | 95개 통과, 실패 0개 |
