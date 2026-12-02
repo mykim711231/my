@@ -1,4 +1,4 @@
-// 마크다운 파일 단위 검사(H-1, H-4): BOM, 줄바꿈, 제목, 링크. learn.mjs와 project.mjs가 함께 쓴다.
+// 마크다운 파일 단위 검사(H-1, H-4): BOM, 줄바꿈, 제목, 링크. project.mjs에서 쓴다.
 import fs from 'node:fs';
 import path from 'node:path';
 

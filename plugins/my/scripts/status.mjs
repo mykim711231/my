@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { resolveConfig, normalizePath } from './config.mjs';
+import { resolveConfig } from './config.mjs';
 import { dataDir } from './issue.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -103,18 +103,9 @@ export function buildStatus({ env = process.env, home = os.homedir(), cwd = proc
 
   out.push('### 최근 변경', '', ...changelog(), '');
 
-  let learn;
-  if (v.learn_target.value === 'central') {
-    learn = v.learn_root.value ? `중앙 학습 폴더 \`${v.learn_root.value}\`` : '중앙 학습 폴더 (`learn_root` 없음: 설정 필요)';
-  } else if (cfg.root) {
-    learn = `프로젝트 학습 폴더 \`${normalizePath(path.join(cfg.root, v.project_learn_dir.value))}\``;
-  } else {
-    learn = v.learn_root.value ? `프로젝트 밖이라 중앙 학습 폴더 \`${v.learn_root.value}\`` : '프로젝트 밖, `learn_root` 없음';
-  }
   out.push(
     '### 설정 요약',
     '',
-    `- 학습 노트 위치: ${learn} (저장 대상 출처: \`${v.learn_target.source}\`)`,
     `- 원본 경로 \`plugin_src\`: ${v.plugin_src.value ? `\`${v.plugin_src.value}\`` : '없음'} (출처: \`${v.plugin_src.source}\`)`,
     ...cfg.warnings.map((w) => `- 경고: ${w}`),
     '- 전체 항목과 변경: `마이 플러그인 설정`',

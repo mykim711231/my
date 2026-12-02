@@ -1,6 +1,6 @@
 # claude.ai 웹에서 my 사용하기 (채팅 모드)
 
-웹에서 `my`의 결과는 화면과 Markdown으로 받는다. 로컬에서 이어 쓸 인계 문서나 학습 노트는 직접 저장한다.
+웹에서 `my`의 결과는 화면과 Markdown으로 받는다. 로컬에서 이어 쓸 인계 문서는 직접 저장한다.
 
 ## 설치
 
@@ -38,13 +38,6 @@ Claude 웹에서 `my-claude-plugin.zip`으로 0.11.0을 등록하고 현황 명�
 ## 로컬로 가져오기
 
 - 인계 md: `docs/handoff/<YYYYMMDD-HHMM>.md`로 저장하면 로컬의 `마이 작업 이어서`·`마이 작업 현황`이 읽는다.
-- 학습 노트 md(`미정-<이름>.md`)는 가져올 로컬 프로젝트 폴더에 저장한다. 그 폴더에서 `$MyRepo`에 `my` 체크아웃의 절대 경로를 지정하고 아래 명령을 실행하면 번호를 매겨 학습 폴더로 가져온다.
-
-```powershell
-node (Join-Path $MyRepo 'plugins/my/scripts/learn.mjs') import './미정-vector-db.md'
-```
-
-앞머리에 `topic`이 없으면 `--topic <주제>`를 붙인다. 중앙 학습 폴더에 넣으려면 `--central`을 붙인다.
 
 ## 한계
 

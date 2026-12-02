@@ -13,23 +13,17 @@ import { fileURLToPath } from 'node:url';
 
 export const DEFAULTS = {
   plugin_src: null,
-  learn_target: 'project',
-  project_learn_dir: 'docs/learn',
-  learn_root: null,
   work_end_question: true,
   mermaid_check: 'hook',
 };
-const PATH_KEYS = new Set(['plugin_src', 'learn_root']);
-const PROJECT_KEYS = new Set(['learn_target', 'project_learn_dir', 'mermaid_check']);
-const ENV_KEYS = { learn_root: 'MY_LEARN_ROOT', plugin_src: 'MY_PLUGIN_SRC' };
+const PATH_KEYS = new Set(['plugin_src']);
+const PROJECT_KEYS = new Set(['mermaid_check']);
+const ENV_KEYS = { plugin_src: 'MY_PLUGIN_SRC' };
+const RETIRED_KEYS = new Set(['usage_log', 'learn_target', 'project_learn_dir', 'learn_root']);
 
 const isAbs = (v) => typeof v === 'string' && v.trim() !== '' && path.isAbsolute(v);
 const VALID = {
   plugin_src: isAbs,
-  learn_root: isAbs,
-  learn_target: (v) => v === 'project' || v === 'central',
-  project_learn_dir: (v) =>
-    typeof v === 'string' && v.trim() !== '' && !path.isAbsolute(v) && !v.split(/[\\/]/).includes('..'),
   work_end_question: (v) => typeof v === 'boolean',
   mermaid_check: (v) => ['hook', 'finish', 'off'].includes(v),
 };
@@ -110,7 +104,7 @@ export function resolveConfig({
   let projectEntry = {};
   if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
     for (const [k, v] of Object.entries(raw)) {
-      if (k === 'projects' || k === 'usage_log') continue;
+      if (k === 'projects' || RETIRED_KEYS.has(k)) continue;
       const ok = accept(k, v, 'config', warnings);
       if (ok !== undefined) global[k] = ok;
     }
@@ -122,7 +116,7 @@ export function resolveConfig({
       for (const [p, vals] of Object.entries(projects)) {
         if (!isAbs(p) || pathKey(p, platform) !== want) continue;
         for (const [k, v] of Object.entries(vals || {})) {
-          if (k === 'usage_log') continue;
+          if (RETIRED_KEYS.has(k)) continue;
           if (!PROJECT_KEYS.has(k)) {
             warnings.push(`projects["${p}"]: "${k}"는 프로젝트별로 둘 수 없어 무시`);
             continue;
@@ -155,12 +149,6 @@ export function resolveConfig({
 
 // ---- 설정 화면(G-8): 현황표, 변경 계획, 저장 ----
 
-// 중앙 학습 폴더 제안값(F-3): D: 드라이브가 있으면 D:/_MyStudyNotes, 없으면 ~/MyStudyNotes.
-export function suggestLearnRoot({ home = os.homedir(), platform = process.platform, exists = fs.existsSync } = {}) {
-  if (platform === 'win32' && exists('D:\\')) return 'D:/_MyStudyNotes';
-  return normalizePath(path.join(home, 'MyStudyNotes'));
-}
-
 export function pathState(p) {
   if (!p) return '—';
   if (!fs.existsSync(p)) return '없음(처음 쓸 때 만든다)';
@@ -176,7 +164,6 @@ export function pathState(p) {
 }
 
 const SHOW = {
-  learn_target: (v) => (v === 'project' ? '`project` (프로젝트 학습 폴더에 쓴다)' : '`central` (중앙 학습 폴더에 쓴다)'),
   work_end_question: (v) => (v ? '켬' : '끔'),
   mermaid_check: (v) => `\`${v}\` (${{ hook: '저장 훅 + 완료 전 검사', finish: '완료 전 검사만', off: '자동 검사 안 함' }[v]})`,
 };
@@ -200,17 +187,9 @@ export function buildTable(opts = {}) {
   const out = ['| 항목 | 현재 값 | 출처 | 상태 |', '|---|---|---|---|'];
   for (const key of Object.keys(DEFAULTS)) {
     const { value, source } = v[key];
-    let shown = SHOW[key] ? SHOW[key](value) : value == null ? '없음' : `\`${value}\``;
+    const shown = SHOW[key] ? SHOW[key](value) : value == null ? '없음' : `\`${value}\``;
     let state = '—';
-    if (key === 'project_learn_dir') {
-      if (r.root) {
-        const abs = normalizePath(path.join(r.root, value));
-        shown += ` → \`${abs}\``;
-        state = pathState(abs);
-      } else state = '프로젝트 밖';
-    } else if (PATH_KEYS.has(key)) {
-      state = value ? pathState(value) : key === 'learn_root' ? `제안값 \`${suggestLearnRoot(opts)}\`` : '—';
-    }
+    if (PATH_KEYS.has(key) && value) state = pathState(value);
     if (source === 'env' && fileValue(raw, key, r.root, platform) !== undefined) {
       state += `; env가 우선 적용 중 (파일 값 ${JSON.stringify(fileValue(raw, key, r.root, platform))})`;
     }

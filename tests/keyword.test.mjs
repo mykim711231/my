@@ -48,7 +48,9 @@ test('등록 양식은 해당 스킬로', () => {
   assert.equal(skillOf('  마이 작업 시작 오늘은 로그인 버그'), 'work-start');
   assert.equal(skillOf('마이 기존 소스 학습'), 'learn-source');
   assert.equal(skillOf('마이 플러그인 현황'), 'plugin-status');
-  assert.equal(skillOf('마이 학습 점검'), 'learn-manage');
+  for (const command of ['마이 학습 목록', '마이 학습 통합 주제', '마이 학습 점검']) {
+    assert.ok(!skillOf(command));
+  }
   assert.notEqual(route('마이 플러그인 평가', T)?.kind, 'match');
 });
 
