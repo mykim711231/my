@@ -96,7 +96,7 @@ function statusText(root, { keywords, version }) {
 }
 
 function routerBody(root, { keywords, version }, onefile) {
-  const stance = read(path.join(root, 'hooks', 'critical-stance.md')).replace(/^# .*\n+/, '');
+  const stance = read(path.join(root, 'rules', 'AGENTS.md')).replace(/^# .*\n+/, '');
   const where = (g) => (onefile ? `아래 "${g.title}" 장` : `\`${g.file}\``);
   const rows = keywords.commands.map((c) => `| \`${keywords.prefix} ${c.form}\` | \`${c.skill}\` | ${where(groupOf(c.skill))} |`);
   return [

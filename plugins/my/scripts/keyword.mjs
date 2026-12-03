@@ -121,7 +121,7 @@ export function respond(input, table, root = PLUGIN_ROOT) {
 
 // Antigravity CLI의 훅 설정은 `stance agy`로 부른다(입력 형태로 구분하지 않는다).
 export function stance(input, format, root = PLUGIN_ROOT) {
-  const text = fs.readFileSync(path.join(root, 'hooks', 'critical-stance.md'), 'utf8');
+  const text = fs.readFileSync(path.join(root, 'rules', 'AGENTS.md'), 'utf8');
   if (format === 'agy') return { injectSteps: [{ systemMessage: { systemMessage: text } }] };
   return {
     hookSpecificOutput: { hookEventName: input?.hook_event_name || 'SessionStart', additionalContext: text },

@@ -136,6 +136,7 @@ my/
 │   ├── .claude-plugin/plugin.json       # 플러그인 이름과 버전
 │   ├── CHANGELOG.md                     # 버전별 변경 이력
 │   ├── skills/<스킬>/                   # SKILL.md는 로컬 지침, chat.md는 웹 지침
+│   ├── rules/                           # 모든 my 스킬의 공통 규칙
 │   ├── hooks/                           # 세션 시작·프롬프트 제출 훅 등록
 │   ├── scripts/                         # 키워드 라우팅, 파일 처리, 검증
 │   └── templates/                       # 인계·프로젝트 Markdown 양식
@@ -152,6 +153,7 @@ my/
 | 바꾸려는 것 | 먼저 볼 곳 |
 | --- | --- |
 | 특정 스킬의 질문, 절차, 결과 | [스킬 폴더](plugins/my/skills)의 해당 `SKILL.md`. 웹에서도 적용할 변경이면 같은 폴더의 `chat.md`를 확인합니다. |
+| 모든 my 스킬의 공통 규칙 | [rules/AGENTS.md](plugins/my/rules/AGENTS.md). 시작 훅과 웹 패키지도 이 원본을 사용합니다. 프로젝트 규칙은 프로젝트 루트의 `AGENTS.md`에 둡니다. |
 | `마이 …` 호출 문구나 연결 대상 | [키워드 표](plugins/my/scripts/keywords.json). 자동 호출이 안 되면 [훅 등록](plugins/my/hooks/hooks.json)과 [라우팅 스크립트](plugins/my/scripts/keyword.mjs)를 확인합니다. |
 | 인계 문서·프로젝트 생성 | 출력 양식은 [templates](plugins/my/templates), 파일을 만들고 읽는 동작은 [scripts](plugins/my/scripts)의 `work.mjs`, `project.mjs`를 확인합니다. |
 | 웹 업로드 패키지 | [pack-web.mjs](tools/pack-web.mjs)와 [웹 공통 자료](tools/web)를 확인합니다. |
