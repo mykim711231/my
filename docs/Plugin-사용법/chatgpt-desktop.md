@@ -16,7 +16,19 @@ ChatGPT 데스크탑 앱의 **Codex**에서 로컬 프로젝트를 열어 쓴다
 
 2. 앱을 다시 열고 Codex의 **Plugins Directory**에서 `my` 마켓플레이스를 고른 뒤 `my` 플러그인을 설치한다.
 
-CLI를 쓸 수 없거나 앱에 마켓플레이스가 보이지 않으면, `mykim711231/my`를 로컬에 복제해 Codex에서 그 폴더를 연다. 저장소의 `.claude-plugin/marketplace.json`이 로컬 마켓플레이스 출처로 표시되는지 확인한다.
+앱의 **플러그인 → 마켓플레이스 → 추가**에서 직접 등록할 수도 있다. **플러그인 마켓플레이스 추가** 창에 아래처럼 입력한다.
+
+| 칸 | 입력값 |
+| --- | --- |
+| 출처 | `mykim711231/my` |
+| Git ref | `main` (비워 두어도 된다) |
+| Sparse 경로 | 비워 둔다. 마켓플레이스 파일이 저장소 루트에 있어 일부 경로만 받으면 찾지 못한다 |
+
+추가하면 마켓플레이스 목록에 `my`가 나타난다. 이어서 **플러그인** 탭에서 `my`를 설치한다.
+
+저장소에는 Codex용 `.agents/plugins/marketplace.json`(마켓플레이스)과 `plugins/my/.codex-plugin/plugin.json`(플러그인 매니페스트)이 있다. Claude Code용 `.claude-plugin`과 버전은 같게 유지한다.
+
+CLI를 쓸 수 없거나 앱에 마켓플레이스가 보이지 않으면, `mykim711231/my`를 로컬에 복제해 Codex에서 그 폴더를 연다. 저장소의 `.agents/plugins/marketplace.json`이 로컬 마켓플레이스 출처로 표시되는지 확인한다.
 
 ## 설치 확인
 

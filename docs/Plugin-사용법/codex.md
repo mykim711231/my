@@ -1,6 +1,6 @@
 # Codex CLI에서 my 사용하기
 
-Codex CLI는 저장소의 Claude Code 형식 마켓플레이스와 매니페스트를 호환 경로로 읽는다. ChatGPT 웹 업로드용 매니페스트는 웹 패키지를 만들 때 생성된다. [Codex 플러그인 패키징](https://developers.openai.com/plugins/build/plugins) · [ChatGPT 웹 안내](web-chatgpt.md)
+저장소에는 Codex용 마켓플레이스(`.agents/plugins/marketplace.json`)와 플러그인 매니페스트(`plugins/my/.codex-plugin/plugin.json`)가 있고, Claude Code 형식 마켓플레이스와 매니페스트도 호환 경로로 읽을 수 있다. ChatGPT 웹 업로드용 매니페스트는 웹 패키지를 만들 때 생성된다. [Codex 플러그인 패키징](https://developers.openai.com/plugins/build/plugins) · [ChatGPT 웹 안내](web-chatgpt.md)
 
 - 필요한 것: Codex CLI, Node.js. PowerShell에서 `codex --version`, `node --version`으로 확인한다. `codex`가 검색되지 않으면 실행 파일의 전체 경로를 쓴다.
 - `마이` 키워드: `/hooks`에서 훅을 승인한 뒤 자동

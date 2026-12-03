@@ -1,0 +1,21 @@
+{
+  "name": "my",
+  "version": "0.13.18",
+  "description": "\"마이 …\" 키워드로 세션 흐름, 학습, 프로젝트, 설정, 플러그인 관리를 한곳에서 쓴다",
+  "author": {
+    "name": "mykim711231"
+  },
+  "repository": "https://github.com/mykim711231/my",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "my",
+    "shortDescription": "작업 인계, 자료 학습, 프로젝트 정리",
+    "longDescription": "\"마이 …\" 키워드로 작업 시작·종료 인계, 소스·논문·강의 자료 학습, 프로젝트 정의·구현·검증, 설정 동기화, 플러그인 관리를 한곳에서 씁니다.",
+    "developerName": "mykim711231",
+    "category": "Productivity",
+    "capabilities": [
+      "Interactive"
+    ],
+    "defaultPrompt": "마이 플러그인 현황"
+  }
+}
