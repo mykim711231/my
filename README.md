@@ -2,7 +2,7 @@
 
 `my`는 AI 코딩 도구에서 작업 인계, 코드·논문 학습, 프로젝트 진행, 도구 설정 동기화를 돕는 플러그인입니다. GitHub의 `mykim711231/my`에서 설치할 수 있으며, 자신의 작업 방식에 맞게 개선하려면 자기 계정에 포크하면 됩니다.
 
-현재 플러그인 버전은 **0.12.1**입니다. [버전별 변경 이력](plugins/my/CHANGELOG.md)
+현재 GitHub `main`의 플러그인 버전은 **0.13.18**입니다. [버전별 변경 이력](plugins/my/CHANGELOG.md)
 
 ## 설치하고 시작하기
 
@@ -47,7 +47,7 @@ codex plugin add my@my
 | ChatGPT | `my-chatgpt-plugin.zip`을 새 플러그인으로 업로드 | 입력창에서 `my`를 선택하고 `마이 플러그인 현황` | 모델이 표로 판단 | [ChatGPT](docs/Plugin-사용법/web-chatgpt.md) |
 | Gemini | `dist/web/my/` 폴더를 스킬로 업로드 | `마이 플러그인 현황` | 모델이 표로 판단 | [Gemini](docs/Plugin-사용법/web-gemini.md) |
 
-웹 채팅에서는 결과를 화면과 Markdown으로 받습니다. `마이 작업 종료`로 받은 인계 파일을 새 대화에 첨부하고 `마이 작업 시작`로 계속할 수 있습니다. 키워드 18개 중 17개를 채팅 모드에서 쓸 수 있습니다. `마이 플러그인 개선`은 로컬 전용입니다.
+웹 채팅에서는 결과를 화면과 Markdown으로 받습니다. `마이 작업 종료`로 받은 인계 파일을 새 대화에 첨부하고 `마이 작업 시작`으로 계속할 수 있습니다. 키워드 18개 중 17개를 채팅 모드에서 쓸 수 있습니다. `마이 플러그인 개선`은 로컬 전용입니다.
 
 저장소 루트에서 아래 명령으로 현재 체크아웃 기준의 웹 패키지를 `dist/web/`에 만듭니다. 업데이트할 때는 최신 소스를 받은 뒤 패키지를 다시 만들고 사용하는 서비스에서 업로드 파일을 교체합니다. [웹 패키지 업데이트 가이드](docs/Plugin-사용법/README.md)
 
@@ -63,7 +63,7 @@ node tools/pack-web.mjs
 | `my-skill.zip` | Claude 웹의 **Customize → Skills → Upload a skill** 화면 |
 | `my-onefile.md` | 프로젝트·Gem 지침 또는 대화 첨부 |
 
-0.11.0에서 ChatGPT 웹과 Claude 웹의 전용 ZIP 등록 및 현황 명령 실행을 확인했습니다. Gemini 웹에서는 스킬 업로드 메뉴와 현황 응답을 확인했습니다.
+0.13.18 웹 패키지는 GitHub 원본을 새로 복제해 재생성할 수 있음을 확인했습니다. ChatGPT·Claude·Gemini 웹에는 사용자가 0.13.18을 재업로드했습니다. 교체 후 새 대화에서의 호출은 미확인입니다. 이전 버전의 등록 기록은 각 웹 가이드에 있습니다. [검증 이력](docs/test-history.md)
 
 ## 플러그인 기능과 호출 방법
 
@@ -84,7 +84,7 @@ node tools/pack-web.mjs
 
 `마이 작업 종료`는 다음 할 일과 당시 Git `HEAD`를 인계 문서에 기록합니다. 같은 프로젝트의 새 세션에서 `마이 작업 시작`을 실행하면 최신 인계를 읽고, 인계에 기록된 브랜치와 커밋을 현재 Git 이력과 대조한 뒤 이어갈 첫 작업을 제안합니다. 다른 기기에서 재개할 때는 필요한 브랜치와 커밋을 먼저 동기화하고 인계 문서를 가져옵니다.
 
-학습은 자료를 읽고, 궁금한 내용을 질문하고, 핵심을 자기 말로 설명하는 과정으로 진행합니다. 결과는 대화에서 전달하며, 요청하면 짧은 Markdown 요약을 제공합니다.
+학습은 자료를 근거로 진행하며, 핵심 용어는 처음 나올 때 쉽게 풀고 자료에서 어떤 뜻으로 쓰이는지 설명합니다. 결과는 대화에서 전달하며, 요청하면 짧은 Markdown 요약을 제공합니다.
 
 | 스킬 | 키워드 입력 | 기능 내용 |
 | --- | --- | --- |
@@ -151,7 +151,7 @@ my/
 │   ├── .claude-plugin/plugin.json       # 플러그인 이름과 버전
 │   ├── CHANGELOG.md                     # 버전별 변경 이력
 │   ├── skills/<스킬>/                   # SKILL.md는 로컬 지침, chat.md는 웹 지침
-│   ├── rules/                           # 모든 my 스킬의 공통 규칙
+│   ├── rules/                           # 공통·프로젝트·공부 규칙
 │   ├── hooks/                           # 세션 시작·프롬프트 제출 훅 등록
 │   ├── scripts/                         # 키워드 라우팅, 파일 처리, 검증
 │   └── templates/                       # 인계·프로젝트 Markdown 양식
@@ -159,7 +159,7 @@ my/
 ├── tests/                              # 원본 저장소에서 실행하는 회귀 테스트
 └── docs/
     ├── Plugin-사용법/                  # 도구별 설치·호출·업데이트 가이드
-    ├── plan.md                          # 설계와 결정 근거
+    ├── plan.md                          # 초기 설계 기록
     └── test-history.md                  # 버전별 검증 결과
 ```
 
@@ -168,7 +168,7 @@ my/
 | 바꾸려는 것 | 먼저 볼 곳 |
 | --- | --- |
 | 특정 스킬의 질문, 절차, 결과 | [스킬 폴더](plugins/my/skills)의 해당 `SKILL.md`. 웹에서도 적용할 변경이면 같은 폴더의 `chat.md`를 확인합니다. |
-| 모든 my 스킬의 공통 규칙 | [rules/AGENTS.md](plugins/my/rules/AGENTS.md). 시작 훅과 웹 패키지도 이 원본을 사용합니다. 프로젝트 규칙은 프로젝트 루트의 `AGENTS.md`에 둡니다. |
+| 모든 my 스킬의 공통 규칙 | [rules/AGENTS.md](plugins/my/rules/AGENTS.md). 시작 훅과 스킬이 이 파일을 읽고 웹 패키지는 본문을 포함합니다. 플러그인의 목적별 지침은 [프로젝트](plugins/my/rules/project.md)와 [공부](plugins/my/rules/learning.md)에 있으며, 각 저장소의 고유 규칙은 그 프로젝트 루트의 `AGENTS.md`에 둡니다. |
 | `마이 …` 호출 문구나 연결 대상 | [키워드 표](plugins/my/scripts/keywords.json). 자동 호출이 안 되면 [훅 등록](plugins/my/hooks/hooks.json)과 [라우팅 스크립트](plugins/my/scripts/keyword.mjs)를 확인합니다. |
 | 인계 문서·프로젝트 생성 | 출력 양식은 [templates](plugins/my/templates), 파일을 만들고 읽는 동작은 [scripts](plugins/my/scripts)의 `work.mjs`, `project.mjs`를 확인합니다. |
 | 웹 업로드 패키지 | [pack-web.mjs](tools/pack-web.mjs)와 [웹 공통 자료](tools/web)를 확인합니다. |

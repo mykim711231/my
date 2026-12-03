@@ -5,6 +5,8 @@ Gemini CLI 확장(`gemini-extension.json`, `/my:<스킬>` 명령 파일)은 아�
 - 필요한 것: Gemini CLI, Git, Node.js. PowerShell에서 `gemini --version`, `node --version`으로 확인한다.
 - `마이` 키워드: 없음. `SKILL.md` 경로로 부른다.
 
+2026-12-03 점검에서 Gemini CLI 0.45.0은 이 PC의 개인용 Gemini Code Assist 인증 경로에서 클라이언트가 거부되어 모델 실행을 확인하지 못했다. Gemini 웹에는 사용자가 my 0.13.18을 재업로드했으며, 새 대화에서의 호출은 미확인이다. [모델 점검 기록](../model-smoke-tests.md) · [Gemini 웹 가이드](web-gemini.md)
+
 ## 설치
 
 ```powershell
