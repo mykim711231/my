@@ -7,9 +7,9 @@ Claude 앱의 **Code 탭**에서 로컬 프로젝트를 열어 쓴다. 로컬 �
 
 ## 설치
 
-1. Claude 앱에서 **Customize → Plugins** 탭의 **Add → Add marketplace**를 선택한다. [Use plugins in Claude](https://support.claude.com/en/articles/13837440-use-plugins-in-claude)
-2. `mykim711231/my`(또는 `https://github.com/mykim711231/my`)를 입력해 추가한다.
-3. `my`를 찾아 설치한다.
+1. Claude 앱에서 **설정 → 사용자 지정(Customize) → 플러그인(Plugins)** 탭을 열고 오른쪽 위 **추가(Add) → 마켓플레이스 추가(Add marketplace)**를 선택한다. [Use plugins in Claude](https://support.claude.com/en/articles/13837440-use-plugins-in-claude)
+2. **마켓플레이스 추가** 창의 **URL** 칸에 `mykim711231/my`(GitHub `owner/repo` 형식) 또는 `https://github.com/mykim711231/my`(Git 저장소 URL)를 입력하고 **동기화**를 누른다. 창 위에 "신뢰할 수 있는 마켓플레이스만 추가하세요"라는 안내가 나오는데, 이 저장소의 소유자는 본인이다.
+3. 추가한 마켓플레이스 목록에 `my`가 나타나면, **플러그인** 목록에서 `my`를 찾아 설치한다.
 
 Code 탭의 로컬 세션에서도 입력창 옆 **+** 버튼에서 플러그인 브라우저(**Plugins**, **Browse plugins** 또는 **Manage plugins**)를 열고 Marketplaces 탭에서 같은 저장소를 추가할 수 있다. 메뉴 이름은 앱 버전에 따라 다르다. [Install and manage plugins](https://code.claude.com/docs/en/plugins/install)
 
