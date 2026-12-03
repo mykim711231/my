@@ -73,6 +73,8 @@ test('웹 패키지: 묶음마다 해당 스킬이 다 있고 공통 줄은 빠�
     const text = read(path.join(out, 'my', g.file));
     for (const s of skills.filter(g.match)) assert.match(text, new RegExp(`^## .+ — \`${s}\`$`, 'm'), `${g.file}: ${s}`);
   }
+  assert.match(read(path.join(out, 'my', 'project.md')), /^### 실행 환경과 Git 상태$/m);
+  assert.match(read(path.join(out, 'my-onefile.md')), /^#### 실행 환경과 Git 상태$/m);
   const all = r.files.filter((f) => f.endsWith('.md')).map((f) => read(path.join(out, f))).join('\n');
   assert.ok(!/^> 공통:/m.test(all));
   assert.ok(!fs.existsSync(path.join(out, 'my', 'scripts')));

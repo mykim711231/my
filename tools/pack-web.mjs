@@ -126,7 +126,9 @@ export function build({ root = PLUGIN, out = path.join(REPO, 'dist', 'web') } = 
   files.set('SKILL.md', `---\nname: my\ndescription: ${desc}\n---\n\n${routerBody(root, src, false)}`);
   const groups = GROUPS.map((g) => {
     const parts = src.skills.filter(g.match).map((s) => section(s, read(path.join(root, 'skills', s, 'chat.md'))));
-    return { g, text: `# ${g.title} (채팅 모드)\n\n${parts.join('\n')}` };
+    const ruleFile = g.file === 'learn.md' ? 'learning.md' : ['project.md', 'work.md'].includes(g.file) ? 'project.md' : null;
+    const rules = ruleFile ? demote(read(path.join(root, 'rules', ruleFile))).trim() + '\n\n' : '';
+    return { g, text: `# ${g.title} (채팅 모드)\n\n${rules}${parts.join('\n')}` };
   });
   for (const { g, text } of groups) files.set(g.file, text);
   const status = statusText(root, src);

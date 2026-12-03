@@ -122,7 +122,9 @@ test('Antigravity CLI: invocationNum 0일 때만 injectSteps', () => {
 
 test('태도 규칙: 도구별 형식', () => {
   assert.equal(stance({ hook_event_name: 'SessionStart' }).hookSpecificOutput.hookEventName, 'SessionStart');
-  assert.match(stance({}, 'agy').injectSteps[0].systemMessage.systemMessage, /마이 적대적 학습/);
+  const rules = fs.readFileSync(path.join(PLUGIN, 'rules', 'AGENTS.md'), 'utf8');
+  assert.equal(stance({}).hookSpecificOutput.additionalContext, rules);
+  assert.equal(stance({}, 'agy').injectSteps[0].systemMessage.systemMessage, rules);
 });
 
 test('스크립트 실행: 반응 없으면 출력 없음, 깨진 입력에도 0으로 끝남', () => {
