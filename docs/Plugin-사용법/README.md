@@ -52,8 +52,8 @@ GitHub 계정, Git, Node.js가 필요하다. `YOUR_GITHUB_ID`는 내 GitHub 계�
 | --- | --- |
 | [Claude Code CLI](claude-code.md#설치) · [Claude 데스크탑](claude-desktop.md#설치) | 마켓플레이스 등록의 `mykim711231/my`를 `$MyRepo`(로컬) 또는 `YOUR_GITHUB_ID/my`(푸시한 포크)로 |
 | [Codex CLI](codex.md#설치) · [ChatGPT 데스크탑](chatgpt-desktop.md#설치) | 위와 같음 |
-| [OpenCode](opencode-desktop.md#설치) | `opencode.json`의 `skills` 경로를 `$MyRepo`의 `plugins/my/skills`로 |
-| [Gemini CLI](gemini-cli.md#설치) | 요청에 적는 `SKILL.md` 경로를 `$MyRepo` 아래로 |
+| [OpenCode](opencode-desktop.md#설치) | `node $MyRepo/tools/install-opencode.mjs`로 `skills.paths`와 어댑터를 등록 |
+| [Antigravity CLI](antigravity-cli.md#설치) | `agy plugin install (Join-Path $MyRepo 'plugins/my')`로 포크의 플러그인 설치 |
 | 웹 채팅 ([ChatGPT](web-chatgpt.md#설치) · [Gemini](web-gemini.md#설치) · [claude.ai](web-claude.md#설치)) | `$MyRepo`에서 `pack-web.mjs`를 실행하고 사용 환경에 맞는 생성물을 올림 |
 
 기존 `my` 등록과 출처가 다르면 전환할 때 기존 마켓플레이스 등록을 먼저 제거한다.

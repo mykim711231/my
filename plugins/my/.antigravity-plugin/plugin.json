@@ -1,0 +1,12 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "my",
+  "displayName": "my",
+  "version": "0.13.20",
+  "description": "마이 키워드로 작업, 학습, 프로젝트, 설정, 플러그인을 관리한다.",
+  "author": {
+    "name": "mykim711231"
+  },
+  "repository": "https://github.com/mykim711231/my",
+  "suggestedPrompts": ["마이 플러그인 현황"]
+}

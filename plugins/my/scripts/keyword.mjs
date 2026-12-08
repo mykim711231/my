@@ -141,7 +141,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   try {
     const input = readStdin();
     const out = process.argv[2] === 'stance' ? stance(input, process.argv[3]) : respond(input, loadTable());
-    if (out) process.stdout.write(JSON.stringify(out));
+    if (out || process.argv[2] === 'agy') process.stdout.write(JSON.stringify(out ?? {}));
   } catch (e) {
     // 훅 실패로 사용자의 입력을 막지 않는다.
     process.stderr.write(`my keyword hook: ${e.message}\n`);

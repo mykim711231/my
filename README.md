@@ -2,7 +2,7 @@
 
 `my`는 AI 코딩 도구에서 작업 인계, 코드·논문 학습, 프로젝트 진행, 도구 설정 동기화를 돕는 플러그인입니다. GitHub의 `mykim711231/my`에서 설치할 수 있으며, 자신의 작업 방식에 맞게 개선하려면 자기 계정에 포크하면 됩니다.
 
-현재 GitHub `main`의 플러그인 버전은 **0.13.18**입니다. [버전별 변경 이력](plugins/my/CHANGELOG.md)
+이 체크아웃의 플러그인 버전은 **0.13.20**입니다. [버전별 변경 이력](plugins/my/CHANGELOG.md)
 
 ## 설치하고 시작하기
 
@@ -14,28 +14,20 @@
 | --- | --- | --- | --- | --- |
 | Claude (Code 탭) | 앱에서 마켓플레이스 추가 후 설치 | `마이 플러그인 현황` | 자동(훅) | [Claude 데스크탑](docs/Plugin-사용법/claude-desktop.md) |
 | ChatGPT (Codex) | 마켓플레이스 등록 후 앱에서 설치 | `my:plugin-status` | CLI `/hooks` 승인 후 자동 | [ChatGPT 데스크탑](docs/Plugin-사용법/chatgpt-desktop.md) |
-| OpenCode | 저장소 복제 후 `opencode.json`에 스킬 경로 등록 | `@plugin-status` | 없음 | [OpenCode](docs/Plugin-사용법/opencode-desktop.md) |
+| OpenCode | 저장소 복제 후 `tools/install-opencode.mjs`로 자동 라우팅·스킬 등록 | `마이 작업 시작` 또는 `@plugin-status` | 자동(어댑터) | [OpenCode](docs/Plugin-사용법/opencode-desktop.md) |
 
-OpenCode 데스크탑은 전용 플러그인 설치 명령 대신 복제한 저장소의 스킬 경로를 `opencode.json`에 등록한다. 데스크탑과 CLI가 같은 설정을 쓴다.
+OpenCode는 설치 도구가 전역 `opencode.json`의 `skills.paths`와 키워드 라우팅 어댑터(`plugin` 또는 `plugins`)를 함께 등록한다. 복제한 저장소에서 실행한다.
 
 ```powershell
-$MyRepo = Join-Path $env:USERPROFILE 'src/my'
-git clone https://github.com/mykim711231/my.git $MyRepo
-(Join-Path $MyRepo 'plugins/my/skills').Replace('\', '/')
+git clone https://github.com/mykim711231/my.git
+cd my
+node tools/install-opencode.mjs
 ```
 
-출력된 경로를 전역 설정 `~/.config/opencode/opencode.json`(Windows: `C:\Users\<사용자>\.config\opencode\opencode.json`) 또는 프로젝트 루트의 `opencode.json`/`opencode.jsonc`에 넣는다.
-
-```json
-{
-  "$schema": "https://opencode.ai/config.json",
-  "skills": {
-    "paths": ["C:/Users/YOUR_WINDOWS_USER/src/my/plugins/my/skills"]
-  }
-}
-```
-
-저장한 뒤 OpenCode를 완전히 종료하고 다시 연다. 새 대화에서 `@plugin-status`를 입력해 버전과 명령 목록이 나오면 된다. 자세한 절차와 문제 해결은 [OpenCode 가이드](docs/Plugin-사용법/opencode-desktop.md)를 따른다.
+- 프로젝트에만 설치: `node tools/install-opencode.mjs --project`
+- 변경 미리보기: `--dry-run`, 등록 확인: `--check`, 제거: `--uninstall`
+- 설치 후 OpenCode를 완전히 종료하고 다시 연다. 새 대화에서 `마이 작업 시작`을 입력하면 어댑터가 `work-start` 스킬로 라우팅한다.
+- 수동으로 `opencode.json`을 고치려면 [OpenCode 가이드](docs/Plugin-사용법/opencode-desktop.md)의 수동 등록 절을 따른다.
 
 ### CLI
 
@@ -43,8 +35,8 @@ git clone https://github.com/mykim711231/my.git $MyRepo
 | --- | --- | --- | --- | --- |
 | Claude Code | 마켓플레이스 명령 (아래) | `마이 플러그인 현황` | 자동(훅) | [Claude Code CLI](docs/Plugin-사용법/claude-code.md) |
 | Codex | 마켓플레이스 명령 (아래) | `my:plugin-status` | `/hooks` 승인 후 자동 | [Codex CLI](docs/Plugin-사용법/codex.md) |
-| OpenCode | 데스크탑과 같은 설정 | `@plugin-status` | 없음 | [OpenCode](docs/Plugin-사용법/opencode-desktop.md) |
-| Gemini CLI | 저장소 복제 후 `SKILL.md` 경로 지정 | `plugin-status/SKILL.md` 경로로 요청 | 없음 | [Gemini CLI](docs/Plugin-사용법/gemini-cli.md) |
+| OpenCode | 데스크탑과 같은 설치 도구 | `마이 작업 시작` 또는 `@plugin-status` | 자동(어댑터) | [OpenCode](docs/Plugin-사용법/opencode-desktop.md) |
+| Antigravity CLI | `agy plugin install ./plugins/my` | `마이 플러그인 현황` | 플러그인 훅 활성화 후 자동 | [Antigravity CLI](docs/Plugin-사용법/antigravity-cli.md) |
 
 Claude Code CLI:
 
@@ -84,7 +76,7 @@ node tools/pack-web.mjs
 | `my-skill.zip` | Claude 웹의 **Customize → Skills → Upload a skill** 화면 |
 | `my-onefile.md` | 프로젝트·Gem 지침 또는 대화 첨부 |
 
-0.13.18 웹 패키지는 GitHub 원본을 새로 복제해 재생성할 수 있음을 확인했습니다. ChatGPT·Claude·Gemini 웹에는 사용자가 0.13.18을 재업로드했습니다. 교체 후 새 대화에서의 호출은 미확인입니다. 이전 버전의 등록 기록은 각 웹 가이드에 있습니다. [검증 이력](docs/test-history.md)
+0.13.20은 OpenCode와 Antigravity CLI의 자동 라우팅 설치 경로를 보강했습니다. 0.13.18 웹 패키지는 GitHub 원본을 새로 복제해 재생성할 수 있음을 확인했고, ChatGPT·Claude·Gemini 웹에는 사용자가 0.13.18을 재업로드했습니다. 0.13.20 웹 패키지 재업로드와 교체 후 호출은 미확인입니다. 이전 버전의 등록 기록은 각 웹 가이드에 있습니다. [검증 이력](docs/test-history.md)
 
 ## 플러그인 기능과 호출 방법
 
@@ -94,8 +86,8 @@ node tools/pack-web.mjs
 | --- | --- |
 | Claude Code | `마이 기존 소스 학습 ./src` 또는 `/my:learn-source ./src` |
 | Codex | `$` 목록에서 `my:learn-source`를 선택하고 `./src를 함께 읽어 줘`를 덧붙입니다. 키워드 훅이 동작하면 `마이 기존 소스 학습 ./src`도 사용할 수 있습니다. |
-| Gemini CLI | `<로컬 저장소 절대 경로>/plugins/my/skills/learn-source/SKILL.md를 읽고 현재 프로젝트의 ./src를 함께 읽어 줘`라고 요청합니다. |
-| OpenCode | 데스크탑과 CLI에서 `@learn-source 현재 프로젝트의 ./src를 함께 읽어 줘`라고 입력합니다. |
+| Antigravity CLI | `agy` 세션에서 `마이 기존 소스 학습 ./src`를 입력합니다. `/hooks`에서 `my-keyword`를 확인할 수 있습니다. |
+| OpenCode | 설치 도구를 쓰면 데스크탑과 CLI에서 `마이 기존 소스 학습 ./src`로 자동 라우팅됩니다. 어댑터가 없으면 `@learn-source 현재 프로젝트의 ./src를 함께 읽어 줘`라고 입력합니다. |
 
 아래 표의 스킬 이름을 바꿔 같은 방식으로 호출할 수 있습니다. `{…}`에는 실제 값을 넣습니다. `[…]`로 표시한 학습 자료나 경로는 호출할 때 함께 적거나 스킬이 물을 때 알려 줍니다.
 
@@ -170,13 +162,16 @@ my/
 ├── .claude-plugin/marketplace.json      # 설치할 플러그인과 경로 등록
 ├── plugins/my/                         # 마켓플레이스 설치 대상
 │   ├── .claude-plugin/plugin.json       # 플러그인 이름과 버전
+│   ├── .antigravity-plugin/plugin.json  # Antigravity 설치 정보와 버전
 │   ├── CHANGELOG.md                     # 버전별 변경 이력
 │   ├── skills/<스킬>/                   # SKILL.md는 로컬 지침, chat.md는 웹 지침
 │   ├── rules/                           # 공통·프로젝트·공부 규칙
 │   ├── hooks/                           # 세션 시작·프롬프트 제출 훅 등록
+│   ├── hooks.json                       # Antigravity 프롬프트 라우팅 훅
+│   ├── opencode/                        # OpenCode V1/V2 키워드 라우팅 어댑터
 │   ├── scripts/                         # 키워드 라우팅, 파일 처리, 검증
 │   └── templates/                       # 인계·프로젝트 Markdown 양식
-├── tools/                              # 웹 패키징 도구와 공통 자료
+├── tools/                              # 웹 패키징·OpenCode 설치 도구와 공통 자료
 ├── tests/                              # 원본 저장소에서 실행하는 회귀 테스트
 └── docs/
     ├── Plugin-사용법/                  # 도구별 설치·호출·업데이트 가이드
@@ -190,8 +185,9 @@ my/
 | --- | --- |
 | 특정 스킬의 질문, 절차, 결과 | [스킬 폴더](plugins/my/skills)의 해당 `SKILL.md`. 웹에서도 적용할 변경이면 같은 폴더의 `chat.md`를 확인합니다. |
 | 모든 my 스킬의 공통 규칙 | [rules/AGENTS.md](plugins/my/rules/AGENTS.md). 시작 훅과 스킬이 이 파일을 읽고 웹 패키지는 본문을 포함합니다. 플러그인의 목적별 지침은 [프로젝트](plugins/my/rules/project.md)와 [공부](plugins/my/rules/learning.md)에 있으며, 각 저장소의 고유 규칙은 그 프로젝트 루트의 `AGENTS.md`에 둡니다. |
-| `마이 …` 호출 문구나 연결 대상 | [키워드 표](plugins/my/scripts/keywords.json). 자동 호출이 안 되면 [훅 등록](plugins/my/hooks/hooks.json)과 [라우팅 스크립트](plugins/my/scripts/keyword.mjs)를 확인합니다. |
+| `마이 …` 호출 문구나 연결 대상 | [키워드 표](plugins/my/scripts/keywords.json)와 [라우팅 스크립트](plugins/my/scripts/keyword.mjs)를 확인합니다. 훅 등록은 [Claude·Codex](plugins/my/hooks/hooks.json)와 [Antigravity](plugins/my/hooks.json)에서 확인합니다. |
 | 인계 문서·프로젝트 생성 | 출력 양식은 [templates](plugins/my/templates), 파일을 만들고 읽는 동작은 [scripts](plugins/my/scripts)의 `work.mjs`, `project.mjs`를 확인합니다. |
+| OpenCode 자동 라우팅·설치 | [opencode 어댑터](plugins/my/opencode), [설치 도구](tools/install-opencode.mjs), [설정 헬퍼](plugins/my/scripts/opencode.mjs)를 확인합니다. |
 | 웹 업로드 패키지 | [pack-web.mjs](tools/pack-web.mjs)와 [웹 공통 자료](tools/web)를 확인합니다. |
 | 변경 후 기존 동작 검증 | [tests](tests)에서 관련 테스트를 찾고, 저장소 루트에서 `node --test "tests/*.test.mjs"`를 실행합니다. 검증 결과는 [검증 이력](docs/test-history.md)에 기록합니다. |
 | 모델 업데이트·제공사 변경·로컬 LLM 검증 | [모델 교체 후 동작 점검](docs/model-smoke-tests.md)의 절차로 도구·채팅 모드 지원 범위를 확인하고, 대표 사례와 실패 대응 결과를 기록합니다. |

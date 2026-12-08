@@ -1,0 +1,12 @@
+{
+  "my-keyword": {
+    "enabled": true,
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "node ./scripts/keyword.mjs agy",
+        "timeout": 10
+      }
+    ]
+  }
+}

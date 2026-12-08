@@ -222,8 +222,8 @@
 
 **Gemini CLI와의 관계**
 
-- **Gemini CLI와 Antigravity CLI를 둘 다 지원한다.** Gemini CLI 문서에 "2026-06-18부터 무료·Google One 사용자는 Antigravity CLI로 바뀌었다"는 안내가 있다. API 키로 쓰는 사용자는 Gemini CLI를 계속 쓸 수 있다.
-- 두 CLI는 어댑터만 따로 두고 `skills/`, `scripts/`는 같이 쓴다.
+- 0.13.20의 Google CLI 설치 및 자동 라우팅 대상은 Antigravity CLI다. 설치 및 갱신 절차는 [Antigravity CLI 가이드](Plugin-사용법/antigravity-cli.md)를 따른다. 이 문서의 Gemini CLI 항목은 초기 설계와 실험 기록이다.
+- Antigravity 어댑터는 공통 `skills/`와 `scripts/`를 사용한다.
 - `agy plugin import gemini`로 Gemini 확장을 가져올 수 있다(명령 파일은 스킬로 바뀐다, 문서). my는 가져오기에 기대지 않고 Antigravity 어댑터를 직접 둔다. 훅 형식이 달라서 그대로 옮겨지지 않기 때문이다.
 - Claude Code 플러그인 가져오기(`agy plugin import claude`)도 `PreToolUse`·`PostToolUse`·`Stop`·시작 `SessionStart`만 바꾸고 `UserPromptSubmit` 같은 것은 경고만 낸다 (이 PC `agy changelog`). 키워드 훅이 빠지므로 쓰지 않는다.
 
@@ -302,7 +302,7 @@ ChatGPT·Claude·Gemini 웹 채팅창에서도 같은 키워드를 쓴다. 파�
 
 | 단계 | 해당 환경 | my 동작 |
 |---|---|---|
-| 전체 | Claude Code(CLI·데스크탑 Code 탭), Codex(CLI·ChatGPT 데스크탑), Gemini CLI, Antigravity CLI, OpenCode(CLI·데스크탑) | 지금 설계 그대로. 스크립트·훅 사용 |
+| 전체 | Claude Code(CLI·데스크탑 Code 탭), Codex(CLI·ChatGPT 데스크탑), Antigravity CLI, OpenCode(CLI·데스크탑) | 스크립트·훅 사용 |
 | 코드 실행만 | claude.ai(코드 실행 샌드박스), ChatGPT 웹 | 샌드박스는 사용자 프로젝트·데이터 폴더가 아니므로 **채팅 모드로 본다** |
 | 채팅만 | Gemini 웹 | 채팅 모드 |
 
@@ -637,10 +637,8 @@ my/                                  ← my 마켓플레이스 (git 저장소)
    └─ my/                            ← my 플러그인 원본
       ├─ .claude-plugin/plugin.json   Claude Code 어댑터 (Codex도 이 형식을 읽는다). 버전은 여기 한 곳
       ├─ .codex-plugin/plugin.json    Codex 전용 어댑터 (예정)
-      ├─ gemini-extension.json        Gemini CLI 어댑터 (예정)
-      ├─ .antigravity-plugin/plugin.json  Antigravity CLI 어댑터 (예정)
-      ├─ hooks.json                   Antigravity CLI 전용 훅. 루트에 두고 형식이 다르다, 2장 (예정)
-      ├─ commands/my/<이름>.toml      Gemini CLI 직접 호출 명령, 1장 (예정)
+      ├─ .antigravity-plugin/plugin.json  Antigravity CLI 플러그인 매니페스트
+      ├─ hooks.json                   Antigravity CLI 전용 PreInvocation 훅
       ├─ CHANGELOG.md                 버전별 변경 내역 (G-4)
       ├─ skills/<이름>/               SKILL.md(공통 원본) + chat.md(채팅 모드, 2-1-3)
       │  ├─ work-start/ work-end/ work-resume/ work-status/                   (A)
@@ -959,7 +957,6 @@ my/                                  ← my 마켓플레이스 (git 저장소)
     | 로컬 등록 (개발 PC) | 원본을 복사 없이 그대로 불러온다. `/reload-plugins` 또는 새 세션 | 필요 없음 |
     | GitHub 설치 (다른 PC) | 원본을 push → 그 PC에서 `claude plugin update my@my` → 재시작 또는 `/reload-plugins` | **필요함** |
     | Codex | 플러그인 업데이트(또는 다시 설치) → 새 세션 → **`/hooks`에서 다시 신뢰**. 훅 신뢰는 내용 해시로 기록되어 플러그인이 바뀌면 다시 승인해야 한다(2장 "훅 사용 승인"). 업데이트 명령은 **[미확인]** | 필요함(추정) |
-    | Gemini CLI | `link`로 연결했으면 새 세션. `install`로 설치했으면 `gemini extensions update my` (문서) | 필요함(`install`일 때) |
     | Antigravity CLI | `agy plugin install <경로 \| GitHub URL>`로 다시 설치 → 새 세션. 업데이트 전용 명령이 있는지는 **[미확인]** | **[미확인]** |
 
   - 다른 도구 행은 문서·`--help`로 본 것이고 실제 업데이트는 해 보지 않았다. 반영 결과 안내에는 사용자가 쓰는 도구의 행만 보여준다.

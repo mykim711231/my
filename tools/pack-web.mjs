@@ -127,7 +127,8 @@ export function build({ root = PLUGIN, out = path.join(REPO, 'dist', 'web') } = 
   const groups = GROUPS.map((g) => {
     const parts = src.skills.filter(g.match).map((s) => section(s, read(path.join(root, 'skills', s, 'chat.md'))));
     const ruleFile = g.file === 'learn.md' ? 'learning.md' : ['project.md', 'work.md'].includes(g.file) ? 'project.md' : null;
-    const rules = ruleFile ? demote(read(path.join(root, 'rules', ruleFile))).trim() + '\n\n' : '';
+    const ruleText = ruleFile ? read(path.join(root, 'rules', ruleFile)).replace(/^---\n[\s\S]*?\n---\n/, '') : '';
+    const rules = ruleText ? demote(ruleText).trim() + '\n\n' : '';
     return { g, text: `# ${g.title} (채팅 모드)\n\n${rules}${parts.join('\n')}` };
   });
   for (const { g, text } of groups) files.set(g.file, text);

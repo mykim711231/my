@@ -134,3 +134,21 @@ test('스크립트 실행: 반응 없으면 출력 없음, 깨진 입력에도 0
   const out = JSON.parse(run(JSON.stringify({ hook_event_name: 'UserPromptSubmit', prompt: '마이 플러그인 현황' })));
   assert.match(out.hookSpecificOutput.additionalContext, /plugin-status/);
 });
+
+test('Antigravity에 등록된 PreInvocation 훅이 첫 호출에서만 스킬을 안내한다', () => {
+  const config = JSON.parse(fs.readFileSync(path.join(PLUGIN, 'hooks.json'), 'utf8'));
+  const hook = config['my-keyword'];
+  assert.equal(hook.enabled, true);
+  const [{ command, type }] = hook.PreInvocation;
+  assert.equal(type, 'command');
+  const [node, ...args] = command.split(' ');
+  assert.equal(node, 'node');
+  const run = (lastUserInput, invocationNum = 0) => JSON.parse(execFileSync(process.execPath, args, {
+    cwd: PLUGIN,
+    encoding: 'utf8',
+    input: JSON.stringify({ hookEventName: 'PreInvocation', lastUserInput, invocationNum }),
+  }));
+  assert.match(run('마이 작업 시작').injectSteps[0].systemMessage.systemMessage, /work-start/);
+  assert.deepEqual(run('마이 작업 시작', 1), {});
+  assert.deepEqual(run('일반 대화'), {});
+});

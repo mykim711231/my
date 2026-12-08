@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.13.20 — 2026-12-07
+
+- OpenCode의 기존 로컬 라우터를 감지해 중복 등록을 피하고, Antigravity CLI에서 공통 스킬과 `PreInvocation` 자동 라우팅 훅을 함께 설치할 수 있도록 구성.
+- OpenCode 자동 키워드 라우팅 어댑터(V1 `chat.message`, V2 `session.hook("prompt")`)와 `tools/install-opencode.mjs` 설치 도구를 추가.
+- `plugin-status`에 OpenCode 설정 파일·자동 라우팅·스킬 경로 등록 상태를 표시.
+- Codex 매니페스트와 README의 버전 표기를 0.13.20으로 정합화.
+- project-build에 "같이 바뀌는 것은 같이, 따로 바뀌는 것은 따로" 변경 이유 기반 책임 단위 규칙을 추가.
+
 ## 0.13.19 — 2026-12-07
 
 - 함수·클래스·변수에 남길 간결한 주석의 기준을 프로젝트 공통 개발 규칙에 추가.

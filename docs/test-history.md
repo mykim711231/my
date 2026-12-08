@@ -2,6 +2,11 @@
 
 | 버전 | 검증 명령 | 결과 |
 | --- | --- | --- |
+| `0.13.20` | 저장소 루트에서 `node --test "tests/*.test.mjs"` | 98개 통과, 실패 0개 |
+| `0.13.20` | `node tools/install-opencode.mjs --check` | 기존 로컬 라우터와 스킬 경로 확인 |
+| `0.13.20` | `agy plugin validate ./plugins/my` | Antigravity CLI 1.5.11에서 스킬 18개, 규칙 3개, 훅 1개 인식. 오류 0개, Claude·Codex용 훅 파일 경고 1개 |
+| `0.13.20` | 임시 작업 폴더에서 `agy -p '마이 플러그인 현황' --print-timeout 35s` | 35초 제한으로 응답 완료 미확인 |
+| `0.13.20` | `node tools/pack-web.mjs` | 웹 ZIP 3개·Markdown 생성, OpenCode 어댑터는 웹 패키지에 미포함 |
 | `0.13.18` | GitHub `main` 새 복제본에서 `node --test "tests/*.test.mjs"` | 85개 통과, 실패 0개 |
 | `0.13.18` | GitHub `main` 새 복제본에서 `node tools/pack-web.mjs` | 웹 ZIP 3개와 단일 Markdown판이 기존 생성물과 해시 일치 |
 | `0.13.0` | `node --test "tests/*.test.mjs"` | 85개 통과, 실패 0개 |

@@ -6,9 +6,11 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { resolveConfig } from './config.mjs';
 import { dataDir } from './issue.mjs';
+import { configDir, detectConfig, detectLocalRouter, findConfig, readConfig } from './opencode.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
+const CHECKOUT = path.resolve(ROOT, '..', '..');
 
 const readJson = (f) => {
   try {
@@ -66,6 +68,19 @@ function improvements(dir) {
   return { count: titles.length, titles };
 }
 
+function openCodeStatus(env, home) {
+  const file = findConfig(configDir({ env, home }));
+  try {
+    const { data } = readConfig(file);
+    const status = detectConfig(data, CHECKOUT);
+    const local = detectLocalRouter(data, configDir({ env, home }), { env, home });
+    if (local) return { file: file.replace(/\\/g, '/'), ...status, mode: 'v1 (로컬 라우터)', skills: local.skills, plugin: local.present, found: true };
+    return { file: file.replace(/\\/g, '/'), ...status, found: fs.existsSync(file) };
+  } catch (error) {
+    return { file: file.replace(/\\/g, '/'), found: fs.existsSync(file), mode: 'unknown', skills: false, plugin: false, error: error.message };
+  }
+}
+
 export function buildStatus({ env = process.env, home = os.homedir(), cwd = process.cwd() } = {}) {
   const version = readJson(path.join(ROOT, '.claude-plugin', 'plugin.json'))?.version ?? '미확인';
   const table = readJson(path.join(HERE, 'keywords.json'));
@@ -112,6 +127,18 @@ export function buildStatus({ env = process.env, home = os.homedir(), cwd = proc
     '',
   );
 
+  const oc = openCodeStatus(env, home);
+  out.push(
+    '### OpenCode 연동',
+    '',
+    `- 설정 파일: \`${oc.file}\`${oc.found ? '' : ' (없음)'}`,
+    `- 자동 라우팅: ${oc.plugin ? '적용' : '미적용'}`,
+    `- 스킬 경로: ${oc.skills ? '등록' : '미등록'}`,
+    ...(oc.error ? [`- 경고: ${oc.error}`] : []),
+    '- 설치·갱신: `node tools/install-opencode.mjs`',
+    '',
+  );
+
   const dd = dataDir(env, home);
   const imp = improvements(dd.dir);
   out.push('### 개선 대기', '', `- ${imp.count}건 (데이터 폴더: ${dd.how})`, ...imp.titles.map((t) => `  - ${t}`));
@@ -124,7 +151,7 @@ export function buildStatus({ env = process.env, home = os.homedir(), cwd = proc
   out.push(
     '### 아직 표시하지 않는 항목',
     '',
-    '- 도구별 직접 호출·훅 상태: 미확인 (`support-status.mjs` 미구현)',
+    '- OpenCode 외 도구별 직접 호출·훅 상태: 미확인 (`support-status.mjs` 미구현)',
     '- 권장 플러그인 상태(context7, plugin-dev, skill-creator): 미확인',
   );
   return out.join('\n');
