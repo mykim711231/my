@@ -16,6 +16,27 @@
 | ChatGPT (Codex) | 마켓플레이스 등록 후 앱에서 설치 | `my:plugin-status` | CLI `/hooks` 승인 후 자동 | [ChatGPT 데스크탑](docs/Plugin-사용법/chatgpt-desktop.md) |
 | OpenCode | 저장소 복제 후 `opencode.json`에 스킬 경로 등록 | `@plugin-status` | 없음 | [OpenCode](docs/Plugin-사용법/opencode-desktop.md) |
 
+OpenCode 데스크탑은 전용 플러그인 설치 명령 대신 복제한 저장소의 스킬 경로를 `opencode.json`에 등록한다. 데스크탑과 CLI가 같은 설정을 쓴다.
+
+```powershell
+$MyRepo = Join-Path $env:USERPROFILE 'src/my'
+git clone https://github.com/mykim711231/my.git $MyRepo
+(Join-Path $MyRepo 'plugins/my/skills').Replace('\', '/')
+```
+
+출력된 경로를 전역 설정 `~/.config/opencode/opencode.json`(Windows: `C:\Users\<사용자>\.config\opencode\opencode.json`) 또는 프로젝트 루트의 `opencode.json`/`opencode.jsonc`에 넣는다.
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "skills": {
+    "paths": ["C:/Users/YOUR_WINDOWS_USER/src/my/plugins/my/skills"]
+  }
+}
+```
+
+저장한 뒤 OpenCode를 완전히 종료하고 다시 연다. 새 대화에서 `@plugin-status`를 입력해 버전과 명령 목록이 나오면 된다. 자세한 절차와 문제 해결은 [OpenCode 가이드](docs/Plugin-사용법/opencode-desktop.md)를 따른다.
+
 ### CLI
 
 | 도구 | 설치 방식 | 설치 확인 | `마이` 키워드 | 가이드 |
