@@ -24,6 +24,8 @@ const LOCAL_ONLY = new Set(['plugin-apply']);
 
 const read = (f) => fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n');
 const groupOf = (skill) => GROUPS.find((g) => g.match(skill));
+const keywordInput = (prefix, { form, alias }) =>
+  [`${prefix} ${form}`, alias].filter(Boolean).map((input) => `\`${input}\``).join(' / ');
 
 // 코드 블록(``` 또는 ~~~) 밖의 줄에만 fn을 적용한다. 블록 안의 양식 제목은 그대로 둔다.
 export function outsideFences(text, fn) {
@@ -81,7 +83,7 @@ export function sources(root = PLUGIN) {
 
 function statusText(root, { keywords, version }) {
   const lines = [`# my 플러그인 현황 (웹)`, '', `- 버전: ${version}`, '- 키워드 훅: 미적용(웹). 모델이 키워드 표를 보고 고른다', '', '| 입력 | 스킬 | 웹 |', '|---|---|---|'];
-  for (const c of keywords.commands) lines.push(`| \`${keywords.prefix} ${c.form}\` | \`${c.skill}\` | ${LOCAL_ONLY.has(c.skill) ? '로컬 전용' : '채팅 모드'} |`);
+  for (const c of keywords.commands) lines.push(`| ${keywordInput(keywords.prefix, c)} | \`${c.skill}\` | ${LOCAL_ONLY.has(c.skill) ? '로컬 전용' : '채팅 모드'} |`);
   const log = read(path.join(root, 'CHANGELOG.md'));
   const recent = log.split(/^## /m).slice(1, 4).map((b) => {
     const [head, ...body] = b.trim().split('\n');
@@ -98,11 +100,12 @@ function statusText(root, { keywords, version }) {
 function routerBody(root, { keywords, version }, onefile) {
   const stance = read(path.join(root, 'rules', 'AGENTS.md')).replace(/^# .*\n+/, '');
   const where = (g) => (onefile ? `아래 "${g.title}" 장` : `\`${g.file}\``);
-  const rows = keywords.commands.map((c) => `| \`${keywords.prefix} ${c.form}\` | \`${c.skill}\` | ${where(groupOf(c.skill))} |`);
+  const rows = keywords.commands.map((c) => `| ${keywordInput(keywords.prefix, c)} | \`${c.skill}\` | ${where(groupOf(c.skill))} |`);
   return [
     `# my (채팅 모드, ${version})`,
     '',
     `"${keywords.prefix} "로 시작하는 메시지를 아래 표의 양식과 비교해 맞는 스킬의 지침을 ${onefile ? '찾아' : '그 파일에서 읽어'} 따른다. \`{…}\`는 사용자가 넣는 값이다. 맞는 양식이 없으면 일반 대화로 답한다.`,
+    '학습 별칭은 메시지의 첫 단어가 표의 별칭과 정확히 일치할 때 사용한다. 대상이 없으면 해당 별칭의 사용법만 보여 준다.',
     '',
     '| 입력 | 스킬 | 지침 |',
     '|---|---|---|',
@@ -121,7 +124,7 @@ function routerBody(root, { keywords, version }, onefile) {
 
 export function build({ root = PLUGIN, out = path.join(REPO, 'dist', 'web') } = {}) {
   const src = sources(root);
-  const desc = `my 플러그인의 웹 채팅 판. "${src.keywords.prefix} 작업 종료", "${src.keywords.prefix} 수업 학습"처럼 "${src.keywords.prefix} "로 시작하는 메시지에 쓴다. 파일을 쓰거나 명령을 실행하지 않고 결과를 화면과 md로 준다.`;
+  const desc = `my 플러그인의 웹 채팅 판. "${src.keywords.prefix} 작업 종료", "${src.keywords.prefix} 수업 학습" 같은 명령이나 "논문학습" 같은 학습 별칭에 쓴다. 파일을 쓰거나 명령을 실행하지 않고 결과를 화면과 md로 준다.`;
   const files = new Map();
   files.set('SKILL.md', `---\nname: my\ndescription: ${desc}\n---\n\n${routerBody(root, src, false)}`);
   const groups = GROUPS.map((g) => {

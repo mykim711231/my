@@ -96,6 +96,7 @@ export function buildStatus({ env = process.env, home = os.homedir(), cwd = proc
     `- 아래 키워드를 \`${table.prefix} \`로 시작해 그대로 입력한다. \`{ }\`는 직접 채우는 값이다. 예: \`${table.prefix} 플러그인 문제 키워드가 두 번 들어감\``,
     `- 첫 단어까지만 입력하면(예: \`${table.prefix} 학습\`) 그 묶음의 양식만 보여 주고 아무 작업도 하지 않는다.`,
     `- \`${table.prefix}\` 뒤에 등록되지 않은 말이 오면 일반 대화로 처리한다. 영문 \`my\`는 키워드로 인식하지 않는다.`,
+    '- 학습 별칭은 메시지 첫 단어에 쓰고 뒤에 대상을 입력한다. 별칭만 입력하면 사용법을 보여 준다.',
     '- "아직 없는 키워드"는 입력해도 동작하지 않는다.',
     '',
   );
@@ -110,7 +111,8 @@ export function buildStatus({ env = process.env, home = os.homedir(), cwd = proc
       continue;
     }
     const desc = (fm.description || '').split(/(?<=\.)\s/)[0];
-    out.push(`| \`${table.prefix} ${c.form}\` | \`${c.skill}\` | ${desc.replace(/\|/g, '\\|')} |`);
+    const input = c.alias ? `\`${table.prefix} ${c.form}\` / \`${c.alias}\`` : `\`${table.prefix} ${c.form}\``;
+    out.push(`| ${input} | \`${c.skill}\` | ${desc.replace(/\|/g, '\\|')} |`);
   }
   out.push('');
   if (missing.size) out.push('### 아직 없는 키워드', '', ...[...missing.values()].map((l) => `- ${l.join(' · ')}`), '');

@@ -60,6 +60,26 @@ test('고정 단어는 공백이나 끝에서 끊긴다: 현황판은 현황이 
   assert.equal(skillOf('마이 작업 시작합니다'), null);
 });
 
+test('학습 별칭은 첫 단어에서만 스킬과 대상을 연결하며 대상 누락 시 사용법을 표시한다', () => {
+  const cases = [
+    ['수업학습', '강의 자료.pdf', 'learn-class', '자료'],
+    ['논문학습', '논문.pdf', 'learn-paper', '논문'],
+    ['소스학습', './src', 'learn-source', '경로'],
+    ['깃허브학습', 'https://github.com/owner/repo', 'learn-github', 'URL'],
+    ['적대학습', '이 설계안의 전제와 반례', 'learn-adversarial', '대상'],
+  ];
+  for (const [alias, target, skill, param] of cases) {
+    const { cmd, args } = route(`${alias} ${target}`, T);
+    assert.equal(cmd.skill, skill);
+    assert.deepEqual(args, { [param]: target });
+    const usage = respond({ prompt: alias }, T).hookSpecificOutput.additionalContext;
+    assert.ok(usage.includes(`\`${alias} {${param}}\``));
+    assert.equal(route(`오늘은 ${alias} ${target}`, T), null);
+    assert.equal(route(`"${alias}" ${target}`, T), null);
+    assert.equal(route(`${alias}용 ${target}`, T), null);
+  }
+});
+
 test('양식에 없는 말이 붙으면 일반 대화로 둔다', () => {
   for (const s of ['마이 작업 종료, 이어서는 새창에서', '마이 작업 종료?', '마이 플러그인 현황판 만들자', '마이 학습 정리해줘']) {
     assert.equal(route(s, T), null, s);
