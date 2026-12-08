@@ -80,6 +80,49 @@ test('학습 별칭은 첫 단어에서만 스킬과 대상을 연결하며 대�
   }
 });
 
+test('인자 없는 별칭은 앞뒤 공백을 제외한 메시지 전체가 일치할 때만 연결한다', () => {
+  const cases = [
+    ['작업_시작', 'work-start'],
+    ['작업_종료', 'work-end'],
+    ['작업_현황', 'work-status'],
+    ['플러그인_현황', 'plugin-status'],
+    ['플러그인_개선', 'plugin-apply'],
+    ['플러그인_설정', 'plugin-config'],
+  ];
+  for (const [alias, skill] of cases) {
+    assert.equal(skillOf(`  ${alias}  `), skill);
+    for (const input of [`${alias}.md`, `${alias} 사용법`, `${alias}\n다른 요청`, `오늘은 ${alias}`, `"${alias}"`]) {
+      assert.equal(route(input, T), null, input);
+    }
+  }
+});
+
+test('모든 키워드에 밑줄 별칭을 등록하고 필요한 인자를 전달한다', () => {
+  const cases = [
+    ['수업_학습', '강의 자료.pdf', 'learn-class', { 자료: '강의 자료.pdf' }],
+    ['논문_학습', '논문.pdf', 'learn-paper', { 논문: '논문.pdf' }],
+    ['기존_소스_학습', './src', 'learn-source', { 경로: './src' }],
+    ['깃허브_학습', 'https://github.com/owner/repo', 'learn-github', { URL: 'https://github.com/owner/repo' }],
+    ['적대적_학습', '검토할 설계안', 'learn-adversarial', { 대상: '검토할 설계안' }],
+    ['프로젝트_생성', 'todo', 'project-create', { name: 'todo' }],
+    ['프로젝트_정의', 'todo', 'project-define', { name: 'todo' }],
+    ['프로젝트_구현', 'todo', 'project-build', { name: 'todo' }],
+    ['프로젝트_검증', 'todo', 'project-verify', { name: 'todo' }],
+    ['프로젝트_배포', 'todo', 'project-deploy', { name: 'todo' }],
+    ['설정_동기화', 'claude->codex', 'sync', { 원본: 'claude', 대상: 'codex' }],
+    ['플러그인_문제', '첫째 줄\n둘째 줄', 'plugin-issue', { 내용: '첫째 줄\n둘째 줄' }],
+  ];
+  for (const [alias, target, skill, expected] of cases) {
+    const { cmd, args } = route(`${alias} ${target}`, T);
+    assert.equal(cmd.skill, skill);
+    assert.deepEqual(args, expected);
+    assert.equal(skillOf(alias), 'usage');
+  }
+  const underscored = T.aliases.filter(({ first }) => first.includes('_'));
+  assert.equal(underscored.length, T.commands.length);
+  assert.deepEqual(underscored.map(({ skill }) => skill), T.commands.map(({ skill }) => skill));
+});
+
 test('양식에 없는 말이 붙으면 일반 대화로 둔다', () => {
   for (const s of ['마이 작업 종료, 이어서는 새창에서', '마이 작업 종료?', '마이 플러그인 현황판 만들자', '마이 학습 정리해줘']) {
     assert.equal(route(s, T), null, s);

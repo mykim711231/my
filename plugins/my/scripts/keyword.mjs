@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// 프롬프트 제출 훅: "마이 <등록 양식>"이나 학습 별칭을 스킬 안내로 바꾼다.
+// 프롬프트 제출 훅: "마이 <등록 양식>"이나 등록된 별칭을 스킬 안내로 바꾼다.
 // 인자 `stance`면 세션 시작 태도 규칙을 넣는다.
 // 입력(stdin JSON): Claude Code·Codex·Gemini CLI는 `prompt`, Antigravity CLI는 `lastUserInput`.
 import fs from 'node:fs';
@@ -15,7 +15,8 @@ export function loadTable(file = path.join(HERE, 'keywords.json')) {
   return {
     prefix: t.prefix,
     commands: t.commands.map((cmd) => compile(cmd, `${t.prefix} ${cmd.form}`)),
-    aliases: t.commands.filter((cmd) => cmd.alias).map((cmd) => compile({ ...cmd, form: cmd.alias }, cmd.alias)),
+    aliases: t.commands.flatMap((cmd) =>
+      (cmd.aliases ?? []).map((form) => compile({ ...cmd, form }, form))),
   };
 }
 
@@ -27,7 +28,7 @@ function compile(cmd, invocation) {
     const last = i === tokens.length - 1;
     if (last && /^\{[^}]+\}$/.test(tok)) {
       names.push(tok.slice(1, -1));
-      return '(.+)';
+      return '([\\s\\S]+)';
     }
     return tok
       .split(/(\{[^}]+\})/)
@@ -67,6 +68,7 @@ export function route(text, table) {
 
   const hits = [];
   for (const c of family) {
+    if (!hasPrefix && c.names.length === 0 && rest !== c.form) continue;
     const m = c.re.exec(rest);
     if (!m) continue;
     const args = {};

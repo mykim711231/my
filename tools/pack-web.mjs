@@ -24,8 +24,8 @@ const LOCAL_ONLY = new Set(['plugin-apply']);
 
 const read = (f) => fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n');
 const groupOf = (skill) => GROUPS.find((g) => g.match(skill));
-const keywordInput = (prefix, { form, alias }) =>
-  [`${prefix} ${form}`, alias].filter(Boolean).map((input) => `\`${input}\``).join(' / ');
+const keywordInput = (prefix, { form, aliases = [] }) =>
+  [`${prefix} ${form}`, ...aliases].map((input) => `\`${input}\``).join(' / ');
 
 // 코드 블록(``` 또는 ~~~) 밖의 줄에만 fn을 적용한다. 블록 안의 양식 제목은 그대로 둔다.
 export function outsideFences(text, fn) {
@@ -105,7 +105,8 @@ function routerBody(root, { keywords, version }, onefile) {
     `# my (채팅 모드, ${version})`,
     '',
     `"${keywords.prefix} "로 시작하는 메시지를 아래 표의 양식과 비교해 맞는 스킬의 지침을 ${onefile ? '찾아' : '그 파일에서 읽어'} 따른다. \`{…}\`는 사용자가 넣는 값이다. 맞는 양식이 없으면 일반 대화로 답한다.`,
-    '학습 별칭은 메시지의 첫 단어가 표의 별칭과 정확히 일치할 때 사용한다. 대상이 없으면 해당 별칭의 사용법만 보여 준다.',
+    '인자가 필요한 별칭은 메시지 첫 단어에서 인식한다. 인자가 없으면 해당 별칭의 사용법만 보여 준다.',
+    '인자 없는 별칭은 앞뒤 공백을 제외한 메시지 전체가 표의 별칭과 정확히 일치할 때만 사용한다.',
     '',
     '| 입력 | 스킬 | 지침 |',
     '|---|---|---|',
@@ -117,14 +118,14 @@ function routerBody(root, { keywords, version }, onefile) {
     '',
     stance.trim(),
     '',
-    `\`${keywords.prefix} 플러그인 현황\`은 ${onefile ? '아래 "my 플러그인 현황 (웹)" 장' : '`status.md`'}을 그대로 보여 준다.`,
+    `플러그인 현황 스킬은 ${onefile ? '아래 "my 플러그인 현황 (웹)" 장' : '`status.md`'}을 그대로 보여 준다.`,
     '',
   ].join('\n');
 }
 
 export function build({ root = PLUGIN, out = path.join(REPO, 'dist', 'web') } = {}) {
   const src = sources(root);
-  const desc = `my 플러그인의 웹 채팅 판. "${src.keywords.prefix} 작업 종료", "${src.keywords.prefix} 수업 학습" 같은 명령이나 "논문학습" 같은 학습 별칭에 쓴다. 파일을 쓰거나 명령을 실행하지 않고 결과를 화면과 md로 준다.`;
+  const desc = `my 플러그인의 웹 채팅 판. "${src.keywords.prefix} 작업 종료" 같은 명령이나 "작업_시작", "논문학습" 같은 별칭에 쓴다. 파일을 쓰거나 명령을 실행하지 않고 결과를 화면과 md로 준다.`;
   const files = new Map();
   files.set('SKILL.md', `---\nname: my\ndescription: ${desc}\n---\n\n${routerBody(root, src, false)}`);
   const groups = GROUPS.map((g) => {
