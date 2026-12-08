@@ -2,6 +2,8 @@
 
 | 버전 | 검증 명령 | 결과 |
 | --- | --- | --- |
+| `0.13.23` | `node --test "tests/*.test.mjs"` | 101개 통과, 실패 0개 |
+| `0.13.23` | `node tools/pack-web.mjs` | 웹 ZIP 3개·Markdown 생성, 안정 참조 링크 반영 |
 | `0.13.22` | `node --test "tests/*.test.mjs"` | 101개 통과, 실패 0개 |
 | `0.13.22` | `node tools/pack-web.mjs` | 웹 ZIP 3개·Markdown 생성, 루프 표현 수정 반영 |
 | `0.13.21` | `node --test "tests/*.test.mjs"` | 101개 통과, 실패 0개 |
