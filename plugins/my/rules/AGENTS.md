@@ -11,5 +11,5 @@
 - 요청 범위 밖은 고치지 말고 제안만 하라.
 - 삭제·덮어쓰기·force push·reset --hard처럼 되돌리기 어려운 작업은 확인받은 뒤에 하라.
 - 커밋·푸시는 사용자가 요청할 때만 하라. 공개 저장소에 푸시하기 전에는 비밀·개인 정보·작업 중 문서가 없는지 확인하라.
-- Anthropic의 공식 엔지니어링 지침(프롬프트·루프·컨텍스트·평가)과 이후 개정판을 참조하고 준수한다. 세부 내용은 이 파일에 복제하지 않으며, 사용자 지시·저장소·프로젝트 규칙과 충돌하면 해당 규칙을 우선한다.
+- Anthropic의 공식 엔지니어링 지침(프롬프트, 컨텍스트, 에이전트 루프·하네스 설계, 평가)과 이후 개정판을 참조하고 준수한다. 세부 내용은 이 파일에 복제하지 않으며, 사용자 지시·저장소·프로젝트 규칙과 충돌하면 해당 규칙을 우선한다.
 - 참조: [Anthropic Engineering](https://www.anthropic.com/engineering), [Prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices)
