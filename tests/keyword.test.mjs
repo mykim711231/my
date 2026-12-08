@@ -47,7 +47,10 @@ test('등록 양식은 해당 스킬로', () => {
   assert.equal(skillOf('마이 작업 이어서'), null);
   assert.equal(skillOf('마이 작업 시작'), 'work-start');
   assert.equal(skillOf('  마이 작업 시작 오늘은 로그인 버그'), 'work-start');
-  assert.equal(skillOf('마이 기존 소스 학습'), 'learn-source');
+  assert.equal(skillOf('마이 소스 학습'), 'learn-source');
+  assert.equal(skillOf('마이 소스 학습 ./src'), 'learn-source');
+  assert.equal(route('마이 기존 소스 학습 ./src', T), null);
+  assert.equal(route('기존_소스_학습 ./src', T), null);
   assert.equal(skillOf('마이 플러그인 현황'), 'plugin-status');
   for (const command of ['마이 학습 목록', '마이 학습 통합 주제', '마이 학습 점검']) {
     assert.ok(!skillOf(command));
@@ -101,7 +104,7 @@ test('모든 키워드에 밑줄 별칭을 등록하고 필요한 인자를 전�
   const cases = [
     ['수업_학습', '강의 자료.pdf', 'learn-class', { 자료: '강의 자료.pdf' }],
     ['논문_학습', '논문.pdf', 'learn-paper', { 논문: '논문.pdf' }],
-    ['기존_소스_학습', './src', 'learn-source', { 경로: './src' }],
+    ['소스_학습', './src', 'learn-source', { 경로: './src' }],
     ['깃허브_학습', 'https://github.com/owner/repo', 'learn-github', { URL: 'https://github.com/owner/repo' }],
     ['적대적_학습', '검토할 설계안', 'learn-adversarial', { 대상: '검토할 설계안' }],
     ['프로젝트_생성', 'todo', 'project-create', { name: 'todo' }],

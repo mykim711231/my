@@ -6,7 +6,7 @@
     { "form": "작업 현황", "aliases": ["작업_현황"], "skill": "work-status" },
     { "form": "수업 학습", "aliases": ["수업_학습 {자료}", "수업학습 {자료}"], "skill": "learn-class" },
     { "form": "논문 학습", "aliases": ["논문_학습 {논문}", "논문학습 {논문}"], "skill": "learn-paper" },
-    { "form": "기존 소스 학습", "aliases": ["기존_소스_학습 {경로}", "소스학습 {경로}"], "skill": "learn-source" },
+    { "form": "소스 학습", "aliases": ["소스_학습 {경로}", "소스학습 {경로}"], "skill": "learn-source" },
     { "form": "깃허브 학습", "aliases": ["깃허브_학습 {URL}", "깃허브학습 {URL}"], "skill": "learn-github" },
     { "form": "적대적 학습 {대상}", "aliases": ["적대적_학습 {대상}", "적대학습 {대상}"], "skill": "learn-adversarial" },
     { "form": "프로젝트 {name} 생성", "aliases": ["프로젝트_생성 {name}"], "skill": "project-create" },

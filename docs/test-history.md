@@ -2,6 +2,8 @@
 
 | 버전 | 검증 명령 | 결과 |
 | --- | --- | --- |
+| `0.13.20` (`7326e0c`) | `node --test "tests/*.test.mjs"` | 101개 통과. 18개 밑줄 별칭의 스킬 연결, 인자 전달, 일반 문장 제외 확인 |
+| `0.13.20` (`7326e0c`) | `node tools/pack-web.mjs --out <검증 폴더>` | 웹 스킬 지침, 현황표, 단일 Markdown에 밑줄 별칭 18개와 기존 학습 별칭 5개 포함 확인 |
 | `0.13.20` | 저장소 루트에서 `node --test "tests/*.test.mjs"` | 98개 통과, 실패 0개 |
 | `0.13.20` | `node tools/install-opencode.mjs --check` | 기존 로컬 라우터와 스킬 경로 확인 |
 | `0.13.20` | `agy plugin validate ./plugins/my` | Antigravity CLI 1.5.11에서 스킬 18개, 규칙 3개, 훅 1개 인식. 오류 0개, Claude·Codex용 훅 파일 경고 1개 |
