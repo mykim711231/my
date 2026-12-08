@@ -2,6 +2,8 @@
 
 | 버전 | 검증 명령 | 결과 |
 | --- | --- | --- |
+| `0.13.21` | `node --test "tests/*.test.mjs"` | 101개 통과, 실패 0개 |
+| `0.13.21` | `node tools/pack-web.mjs` | 웹 ZIP 3개·Markdown 생성, Anthropic 지침 참조 규칙 포함 |
 | `0.13.20` (`7326e0c`) | `node --test "tests/*.test.mjs"` | 101개 통과. 18개 밑줄 별칭의 스킬 연결, 인자 전달, 일반 문장 제외 확인 |
 | `0.13.20` (`7326e0c`) | `node tools/pack-web.mjs --out <검증 폴더>` | 웹 스킬 지침, 현황표, 단일 Markdown에 밑줄 별칭 18개와 기존 학습 별칭 5개 포함 확인 |
 | `0.13.20` | 저장소 루트에서 `node --test "tests/*.test.mjs"` | 98개 통과, 실패 0개 |
